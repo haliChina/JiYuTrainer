@@ -99,6 +99,9 @@
     <ClInclude Include="JyUdpAttack.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="JyProtocol.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
     <ClInclude Include="NetUtils.h">
       <Filter>头文件\Utils</Filter>
     </ClInclude>

@@ -1,3 +1,34 @@
+# JiYu Trainer（haliChina 研究合并分支）
+
+> 本仓库是 [imengyu/JiYuTrainer](https://github.com/imengyu/JiYuTrainer) 的 fork，用于极域电子教室协议的防御性研究。上游已标记为废弃，本分支仅作为研究用途，不用于破解或绕过任何组织的安全管理。
+
+## 本分支合并的内容
+
+- **协议研究成果**（见 `docs/`、`tools/`、`JiYuTrainer/JyProtocol.h`）
+  - `docs/极域电子教室_网络请求分析报告.md`：一次课堂会话的 netsh trace 抓包分析（TCP 4806 策略下发、UDP 5512/4988/4809 控制通道、FPPA 白名单等）。
+  - `docs/极域协议参考.md`：把抓包结论与社区公开实现交叉整理成的协议参考。
+  - `tools/jy_policy_parser.py`：FPPA 白名单 / MESS / ANNO 报文的离线解析工具，`selftest` 自检通过。
+  - `JiYuTrainer/JyProtocol.h`：端口、魔数、字段偏移常量。
+- **画面替换（来自 [zsyn666/JiYuTrainer_Next](https://github.com/zsyn666/JiYuTrainer_Next)）**
+  - 在 hooks 中按 `FakeScreenMode`（Real / Blocked / Image）重定向 `GetDesktopWindow` / `GetWindowDC` / `CreateDCW` 抓屏路径，支持用本地图片替换教师端看到的画面，失败时回退黑屏；并新增 `DeleteDC` 钩子避免误删共享表面。
+  - 老 Sciter UI 新增「防护」页：选择图片、开关替换、状态提示。
+- **防护与修复（重写自 [yunsjxh/Dzjs-Trainer](https://github.com/yunsjxh/Dzjs-Trainer) 的成果，界面全部沿用原版 Sciter HTML UI，未引入其 C++ 自绘界面）**
+  - 键盘锁拦截：`BlockKeyboardLock`（默认开）拦截 `WH_KEYBOARD`/`WH_KEYBOARD_LL` 钩子（A/W 两版），并拦截 `ShowCursor(FALSE)`、`SetCursor(NULL)`、`ClipCursor`、`SetCursorPos`、`BlockInput(TRUE)`。
+  - 广播窗口化比例：`WindowedPercent`（25-95，默认 70），替代原先固定的 3/4 × 4/5。
+  - 系统修复：18 项被机房策略锁住的系统入口（任务管理器、注册表编辑器、命令提示符、运行框、控制面板、驱动器盘符、隐藏文件、IFEO 劫持等）逐项或一键放开，并提供 12 个系统工具入口。
+- **未合并的部分**：Dzjs Trainer 的 x64 驱动、DXGI 抓屏与视频替换、多产品识别/进程兼容、独立更新器等。这些依赖额外驱动或大量自绘代码，不在本次研究合并范围内。
+
+## 设置项（`JiYuTrainer.ini` 的 `[JTSettings]`）
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `FakeScreenEnabled` | FALSE | 启用画面替换 |
+| `FakeScreenImage` | 空 | 替换图片路径（png/jpg/bmp） |
+| `BlockKeyboardLock` | TRUE | 拦截键盘锁定与输入封锁 |
+| `WindowedPercent` | 70 | 广播窗口化比例（25-95） |
+
+---
+
 # 已废弃。本项目将永远不再更新
 
 ---

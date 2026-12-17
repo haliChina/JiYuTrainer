@@ -156,6 +156,16 @@ sciter::value MainWindow::docunmentComplete()
 	check_auto_update = root.get_element_by_id(L"check_auto_update");
 	check_allow_control = root.get_element_by_id(L"check_allow_control");
 	check_allow_monitor = root.get_element_by_id(L"check_allow_monitor");
+	check_block_keyboard_lock = root.get_element_by_id(L"check_block_keyboard_lock");
+	check_fake_screen = root.get_element_by_id(L"check_fake_screen");
+	link_choose_fake_screen = root.get_element_by_id(L"link_choose_fake_screen");
+	link_clear_fake_screen = root.get_element_by_id(L"link_clear_fake_screen");
+	link_windowed_size = root.get_element_by_id(L"link_windowed_size");
+	text_fakescreen_path = root.get_element_by_id(L"text_fakescreen_path");
+	text_fakescreen_status = root.get_element_by_id(L"text_fakescreen_status");
+	repair_message = root.get_element_by_id(L"repair_message");
+	repair_list = root.get_element_by_id(L"repair_list");
+	repair_status = root.get_element_by_id(L"repair_status");
 	link_read_jiyu_password2 = root.get_element_by_id(L"link_read_jiyu_password2");
 	link_unload_netfilter = root.get_element_by_id(L"link_unload_netfilter");
 
@@ -609,6 +619,35 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			if (MessageBox(_hWnd, L"你是否真的要重启电脑？", L"JiYuTrainer - 警告", MB_YESNO | MB_ICONEXCLAMATION) == IDYES) 
 				OnRunCmd(L"ssr");
 		}
+		else if (ele.get_attribute("id") == L"link_save_guard_setting") {
+			SaveSettings();
+			ShowFastTip(L"<h4>设置保存成功！</h4>");
+		}
+		else if (ele.get_attribute("id") == L"link_guard_setto_default") {
+			ResetSettings();
+			ShowFastTip(L"<h4>已恢复默认设置</h4>");
+		}
+		else if (ele.get_attribute("id") == L"link_choose_fake_screen") {
+			TCHAR strFilename[MAX_PATH] = { 0 };
+			if (SysHlp::ChooseFileSingal(_hWnd, NULL, L"请选择用于替换屏幕截图的图片", L"图片文件(*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0所有文件(*.*)\0*.*\0\0\0",
+				strFilename, NULL, strFilename, MAX_PATH)) {
+				setFakeScreenImage = strFilename;
+				setFakeScreenEnabled = true;
+				UpdateFakeScreenUi();
+			}
+		}
+		else if (ele.get_attribute("id") == L"link_clear_fake_screen") {
+			setFakeScreenImage = L"";
+			setFakeScreenEnabled = false;
+			UpdateFakeScreenUi();
+		}
+		else if (ele.get_attribute("id") == L"link_windowed_size") {
+			setWindowedPercent += 10;
+			if (setWindowedPercent > 90) setWindowedPercent = 50;
+			UpdateWindowedSizeUi();
+		}
+		else if (ele.get_attribute("id") == L"link_system_repair") ShowRepairPanel();
+		else if (ele.get_attribute("id") == L"link_repair_all" || ele.get_attribute("id") == L"link_repair_all2") RunRepairAll();
 		else if (ele.get_attribute("id") == L"link_more_settings") ShowMoreSettings(_hWnd);
 		else if (ele.get_attribute("id") == L"link_locate_jiyu_position") {
 			TCHAR strFilename[MAX_PATH] = { 0 };
@@ -617,6 +656,11 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 				if (currentWorker->AppointStudentMainLocation(strFilename)) ShowFastTip(L"已更改极域主进程位置");
 				else MessageBox(hWndMain, L"您选择的主进程位置无效。", L"JiYuTrainer - 提示", MB_ICONEXCLAMATION);
 			}
+		}
+		else {
+			std::wstring id = ele.get_attribute("id").c_str();
+			if (id.compare(0, 12, L"repair_item_") == 0) RunRepairOne(_wtoi(id.c_str() + 12));
+			else if (id.compare(0, 12, L"repair_tool_") == 0) OpenRepairTool(_wtoi(id.c_str() + 12));
 		}
 	}
 	else if (type == BUTTON_CLICK)
@@ -802,6 +846,14 @@ void MainWindow::LoadSettings()
 	
 	setCkInterval = settings->GetSettingInt(L"CKInterval", 3100);
 	if (setCkInterval < 1000 || setCkInterval > 10000) setCkInterval = 3000;
+
+	// 画面替换 / 键盘锁拦截 / 广播窗口化比例
+	setFakeScreenEnabled = settings->GetSettingBool(L"FakeScreenEnabled", false);
+	std::wstring fakeImage = settings->GetSettingStr(L"FakeScreenImage", L"", 512);
+	setFakeScreenImage = fakeImage.c_str();
+	setBlockKeyboardLock = settings->GetSettingBool(L"BlockKeyboardLock", true);
+	setWindowedPercent = settings->GetSettingInt(L"WindowedPercent", 70);
+	if (setWindowedPercent < 25 || setWindowedPercent > 95) setWindowedPercent = 70;
 }
 void MainWindow::LoadSettingsToUi()
 {
@@ -817,6 +869,10 @@ void MainWindow::LoadSettingsToUi()
 	check_allow_control.set_value(sciter::value(setAllowControl));
 	check_allow_monitor.set_value(sciter::value(setAllowMonitor));
 	check_allow_top.set_value(sciter::value(setAllowGbTop));
+
+	check_block_keyboard_lock.set_value(sciter::value(setBlockKeyboardLock));
+	UpdateFakeScreenUi();
+	UpdateWindowedSizeUi();
 }
 void MainWindow::SaveSettings()
 {
@@ -841,6 +897,18 @@ void MainWindow::SaveSettings()
 	settings->SetSettingBool(L"AllowMonitor", setAllowMonitor);
 	settings->SetSettingBool(L"AllowGbTop", setAllowGbTop);
 
+	setBlockKeyboardLock = check_block_keyboard_lock.get_value().get(true);
+	setFakeScreenEnabled = check_fake_screen.get_value().get(false);
+	if (setFakeScreenEnabled && !FakeScreenImageUsable()) {
+		setFakeScreenEnabled = false;
+		ShowFastTip(L"<h4>请先选择可用的替换图片</h4>");
+	}
+	settings->SetSettingBool(L"BlockKeyboardLock", setBlockKeyboardLock);
+	settings->SetSettingBool(L"FakeScreenEnabled", setFakeScreenEnabled);
+	settings->SetSettingStr(L"FakeScreenImage", setFakeScreenImage);
+	settings->SetSettingInt(L"WindowedPercent", setWindowedPercent);
+	UpdateFakeScreenUi();
+
 	currentWorker->InitSettings();
 }
 void MainWindow::SaveSettingsOnQuit() 
@@ -861,11 +929,285 @@ void MainWindow::ResetSettings()
 	setProhibitKillProcess = true;
 	setProhibitCloseWindow = true;
 	setBandAllRunOp = false;
+	setFakeScreenEnabled = false;
+	setFakeScreenImage = L"";
+	setBlockKeyboardLock = true;
+	setWindowedPercent = 70;
 
 	LoadSettingsToUi();
 	SaveSettings();
 }
 
+
+bool MainWindow::FakeScreenImageUsable() const
+{
+	if (setFakeScreenImage.empty()) return false;
+	DWORD attr = GetFileAttributesW(setFakeScreenImage.c_str());
+	if (attr == INVALID_FILE_ATTRIBUTES || (attr & FILE_ATTRIBUTE_DIRECTORY)) return false;
+	return true;
+}
+void MainWindow::UpdateFakeScreenUi()
+{
+	check_fake_screen.set_value(sciter::value(setFakeScreenEnabled));
+	text_fakescreen_path.set_text(setFakeScreenImage.c_str());
+	link_clear_fake_screen.set_attribute("style", setFakeScreenImage.empty() ? L"display: none;" : L"");
+	if (setFakeScreenEnabled && !FakeScreenImageUsable())
+		text_fakescreen_status.set_text(L"图片不存在或不可读取，请重新选择");
+	else if (setFakeScreenEnabled)
+		text_fakescreen_status.set_text(L"保存后生效：教师将看到这张图片");
+	else if (!setFakeScreenImage.empty())
+		text_fakescreen_status.set_text(L"已选择图片，勾选「替换屏幕画面」并保存后生效");
+	else
+		text_fakescreen_status.set_text(L"未选择替换图片");
+}
+void MainWindow::UpdateWindowedSizeUi()
+{
+	WCHAR buf[64];
+	swprintf_s(buf, L"广播窗口：%d%%", setWindowedPercent);
+	link_windowed_size.set_text(buf);
+}
+
+// ---------------------------------------------------------------------------
+// 系统修复（移植自 Dzjs Trainer 的 Repair 模块，改为老 Sciter UI 呈现）
+// 机房软件锁系统入口用的是同一批策略键，修复方式统一是「把那个值删掉」；
+// 文件扩展名/隐藏文件属于资源管理器视图选项，需要显式写回 0/1。
+// ---------------------------------------------------------------------------
+static const wchar_t kSysPolicyKey[] = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System";
+static const wchar_t kExplorerPolicyKey[] = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer";
+static const wchar_t kCmdPolicyKey[] = L"SOFTWARE\\Policies\\Microsoft\\Windows\\System";
+static const wchar_t kExplorerAdvancedKey[] = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced";
+static const wchar_t kUninstallPolicyKey[] = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Uninstall";
+static const wchar_t kStoragePolicyKey[] = L"SYSTEM\\CurrentControlSet\\Control\\StorageDevicePolicies";
+#define JT_IFEO_KEY(exe) L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\" exe
+
+struct RepairOp {
+	HKEY root;
+	const wchar_t* key;
+	const wchar_t* name;
+	DWORD value;
+	bool remove;
+};
+struct RepairEntry {
+	const wchar_t* title;
+	const wchar_t* detail;
+	RepairOp ops[8];
+};
+static const RepairEntry kRepairEntries[] = {
+	{ L"任务管理器", L"打开就提示「已被管理员禁用」。",
+		{ { HKEY_CURRENT_USER, kSysPolicyKey, L"DisableTaskMgr", 0, true },
+		  { HKEY_LOCAL_MACHINE, kSysPolicyKey, L"DisableTaskMgr", 0, true } } },
+	{ L"注册表编辑器", L"regedit 一闪就关，或者直接报禁用。",
+		{ { HKEY_CURRENT_USER, kSysPolicyKey, L"DisableRegistryTools", 0, true },
+		  { HKEY_LOCAL_MACHINE, kSysPolicyKey, L"DisableRegistryTools", 0, true } } },
+	{ L"命令提示符", L"cmd 刚开就消失，批处理跑不起来。",
+		{ { HKEY_CURRENT_USER, kCmdPolicyKey, L"DisableCMD", 0, true },
+		  { HKEY_LOCAL_MACHINE, kCmdPolicyKey, L"DisableCMD", 0, true } } },
+	{ L"「运行」对话框", L"Win+R 弹「操作由于限制被取消」。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoRun", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoRun", 0, true } } },
+	{ L"控制面板", L"control 和系统设置里的入口都打不开。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoControlPanel", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoControlPanel", 0, true } } },
+	{ L"文件夹选项", L"「查看 → 选项」整项消失。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoFolderOptions", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoFolderOptions", 0, true },
+		  { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoSetFolders", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoSetFolders", 0, true },
+		  { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoFileMenu", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoFileMenu", 0, true } } },
+	{ L"驱动器盘符", L"只有 C 盘，其它盘不见或者打不开。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoDrives", 0, true },
+		  { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoViewOnDrive", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoDrives", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoViewOnDrive", 0, true } } },
+	{ L"桌面右键菜单", L"右键桌面只剩「刷新」，新建都没有。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoViewContextMenu", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoViewContextMenu", 0, true } } },
+	{ L"桌面图标", L"桌面一片空白，只剩任务栏和墙纸。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoDesktop", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoDesktop", 0, true } } },
+	{ L"文件扩展名", L"所有文件都不显示后缀，分不清类型。",
+		{ { HKEY_CURRENT_USER, kExplorerAdvancedKey, L"HideFileExt", 0, false } } },
+	{ L"隐藏文件", L"隐藏文件和系统文件都看不见。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoHidden", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoHidden", 0, true },
+		  { HKEY_CURRENT_USER, kExplorerAdvancedKey, L"Hidden", 1, false },
+		  { HKEY_CURRENT_USER, kExplorerAdvancedKey, L"ShowSuperHidden", 1, false } } },
+	{ L"显示设置", L"右键里的「显示设置」和控制面板的显示项被拿掉。",
+		{ { HKEY_CURRENT_USER, kSysPolicyKey, L"NoDispCPL", 0, true },
+		  { HKEY_LOCAL_MACHINE, kSysPolicyKey, L"NoDispCPL", 0, true } } },
+	{ L"关机与注销", L"关机、重启、注销都找不到，只能长按电源。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoClose", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoClose", 0, true } } },
+	{ L"Win 键", L"Win 键和 Win+R、Win+E 全都没反应。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoWinKeys", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoWinKeys", 0, true } } },
+	{ L"任务栏右键", L"右键任务栏是空的，从这里进任务管理器也不行。",
+		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoTrayContextMenu", 0, true },
+		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoTrayContextMenu", 0, true } } },
+	{ L"添加或删除程序", L"控制面板里卸载程序的入口不见了。",
+		{ { HKEY_CURRENT_USER, kUninstallPolicyKey, L"NoAddRemovePrograms", 0, true },
+		  { HKEY_LOCAL_MACHINE, kUninstallPolicyKey, L"NoAddRemovePrograms", 0, true } } },
+	{ L"U 盘写保护", L"U 盘能读不能写，往里拷东西就报错。",
+		{ { HKEY_LOCAL_MACHINE, kStoragePolicyKey, L"WriteProtect", 0, false } } },
+	{ L"程序被劫持", L"任务管理器、regedit、cmd 点开没反应或弹出别的程序。",
+		{ { HKEY_LOCAL_MACHINE, JT_IFEO_KEY(L"taskmgr.exe"), L"Debugger", 0, true },
+		  { HKEY_LOCAL_MACHINE, JT_IFEO_KEY(L"regedit.exe"), L"Debugger", 0, true },
+		  { HKEY_LOCAL_MACHINE, JT_IFEO_KEY(L"cmd.exe"), L"Debugger", 0, true },
+		  { HKEY_LOCAL_MACHINE, JT_IFEO_KEY(L"msconfig.exe"), L"Debugger", 0, true },
+		  { HKEY_LOCAL_MACHINE, JT_IFEO_KEY(L"control.exe"), L"Debugger", 0, true } } },
+};
+#undef JT_IFEO_KEY
+static const int kRepairEntryCount = (int)(sizeof(kRepairEntries) / sizeof(kRepairEntries[0]));
+
+struct RepairTool {
+	const wchar_t* label;
+	const wchar_t* command;
+};
+static const RepairTool kRepairTools[] = {
+	{ L"控制面板", L"control.exe" },
+	{ L"任务管理器", L"taskmgr.exe" },
+	{ L"设备管理器", L"devmgmt.msc" },
+	{ L"服务", L"services.msc" },
+	{ L"事件查看器", L"eventvwr.msc" },
+	{ L"注册表", L"regedit.exe" },
+	{ L"组策略", L"gpedit.msc" },
+	{ L"防火墙", L"wf.msc" },
+	{ L"系统信息", L"msinfo32.exe" },
+	{ L"磁盘管理", L"diskmgmt.msc" },
+	{ L"命令提示符", L"cmd.exe" },
+	{ L"程序和功能", L"appwiz.cpl" },
+};
+static const int kRepairToolCount = (int)(sizeof(kRepairTools) / sizeof(kRepairTools[0]));
+
+static void NotifyPolicyChanged()
+{
+	SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, 0,
+		reinterpret_cast<LPARAM>(L"Policy"), SMTO_ABORTIFHUNG, 600, nullptr);
+}
+
+// 0 = 本来就没锁，1 = 已放开，2 = 写不进去（多半是没有管理员权限）。
+static int ApplyRepairEntry(int index, std::wstring* detail)
+{
+	if (index < 0 || index >= kRepairEntryCount) return 0;
+	const RepairEntry& entry = kRepairEntries[index];
+	int locked = 0;
+	int changed = 0;
+	DWORD lastError = ERROR_SUCCESS;
+	for (int i = 0; i < 8; ++i) {
+		const RepairOp& op = entry.ops[i];
+		if (op.key == nullptr || op.name == nullptr) continue;
+		HKEY handle = nullptr;
+		// 主程序是 32 位：HKLM\SOFTWARE 会被重定向到 WOW6432Node，策略值在 64 位视图里。
+		REGSAM access = KEY_QUERY_VALUE | KEY_SET_VALUE;
+		if (op.root == HKEY_LOCAL_MACHINE) access |= KEY_WOW64_64KEY;
+		if (RegOpenKeyExW(op.root, op.key, 0, access, &handle) != ERROR_SUCCESS)
+			continue;
+		DWORD type = 0;
+		DWORD size = 0;
+		const LONG query = RegQueryValueExW(handle, op.name, nullptr, &type, nullptr, &size);
+		if (query != ERROR_SUCCESS && query != ERROR_MORE_DATA) {
+			RegCloseKey(handle);
+			continue;
+		}
+		++locked;
+		LONG status = ERROR_SUCCESS;
+		if (op.remove) {
+			status = RegDeleteValueW(handle, op.name);
+		} else {
+			const DWORD data = op.value;
+			status = RegSetValueExW(handle, op.name, 0, REG_DWORD,
+				reinterpret_cast<const BYTE*>(&data), sizeof(data));
+		}
+		RegCloseKey(handle);
+		if (status == ERROR_SUCCESS) ++changed;
+		else lastError = static_cast<DWORD>(status);
+	}
+	if (locked == 0) {
+		if (detail) *detail = L" —— 本来就没被锁";
+		return 0;
+	}
+	if (changed == 0) {
+		if (detail) *detail = lastError == ERROR_ACCESS_DENIED
+			? L" —— 没有权限，请用管理员身份运行"
+			: L" —— 写入失败";
+		return 2;
+	}
+	if (detail) *detail = L" —— 已放开";
+	return 1;
+}
+
+void MainWindow::ShowRepairPanel()
+{
+	std::wstring html;
+	for (int i = 0; i < kRepairEntryCount; ++i) {
+		html += L"<div class=\"repair-row\"><div class=\"repair-info\"><b>";
+		html += kRepairEntries[i].title;
+		html += L"</b><span>";
+		html += kRepairEntries[i].detail;
+		html += L"</span></div><a href=\"#\" id=\"repair_item_";
+		html += std::to_wstring(i);
+		html += L"\" class=\"btn-common repair-btn\">修复</a></div>";
+	}
+	html += L"<div class=\"repair-tools\"><b>系统工具</b><br/>";
+	for (int i = 0; i < kRepairToolCount; ++i) {
+		if (i) html += L"&nbsp;";
+		html += L"<a href=\"#\" id=\"repair_tool_";
+		html += std::to_wstring(i);
+		html += L"\" class=\"text-info\">";
+		html += kRepairTools[i].label;
+		html += L"</a>";
+	}
+	html += L"</div>";
+	LPCSTR utf8 = StringHlp::UnicodeToUtf8(html.c_str());
+	repair_list.set_html((UCHAR*)utf8, (UINT)strlen(utf8));
+	FreeStringPtr(utf8);
+	repair_status.set_text(L"");
+	repair_message.set_attribute("class", L"window-extend-area with-mask upper shown");
+}
+void MainWindow::RunRepairOne(int index)
+{
+	if (index < 0 || index >= kRepairEntryCount) return;
+	std::wstring detail;
+	const int result = ApplyRepairEntry(index, &detail);
+	std::wstring text = std::wstring(L"「") + kRepairEntries[index].title + L"」" + detail;
+	if (currentLogger) {
+		if (result == 1) currentLogger->LogInfo(L"系统修复：%s 已放开", kRepairEntries[index].title);
+		else if (result == 2) currentLogger->LogWarn(L"系统修复：%s 写入失败", kRepairEntries[index].title);
+	}
+	NotifyPolicyChanged();
+	repair_status.set_text(text.c_str());
+	ShowFastTip(text.c_str());
+}
+void MainWindow::RunRepairAll()
+{
+	int fixedCount = 0, cleanCount = 0, failedCount = 0;
+	for (int i = 0; i < kRepairEntryCount; ++i) {
+		const int result = ApplyRepairEntry(i, nullptr);
+		if (result == 1) ++fixedCount;
+		else if (result == 0) ++cleanCount;
+		else ++failedCount;
+	}
+	wchar_t text[192] = {};
+	if (failedCount == 0) swprintf_s(text, L"已放开 %d 项，%d 项本来就是正常的", fixedCount, cleanCount);
+	else swprintf_s(text, L"已放开 %d 项，%d 项没改动（需要管理员权限）", fixedCount, failedCount);
+	if (currentLogger) currentLogger->LogInfo(L"系统修复：全量执行，放开 %d 项、正常 %d 项、失败 %d 项", fixedCount, cleanCount, failedCount);
+	NotifyPolicyChanged();
+	repair_status.set_text(text);
+	ShowFastTip(text);
+}
+void MainWindow::OpenRepairTool(int index)
+{
+	if (index < 0 || index >= kRepairToolCount) return;
+	const wchar_t* command = kRepairTools[index].command;
+	const HINSTANCE result = ShellExecuteW(_hWnd, L"open", command, nullptr, nullptr, SW_SHOWNORMAL);
+	if (reinterpret_cast<INT_PTR>(result) <= 32) {
+		std::wstring text = std::wstring(L"打不开「") + kRepairTools[index].label + L"」";
+		repair_status.set_text(text.c_str());
+		if (currentLogger) currentLogger->LogWarn(L"系统工具：%s 启动失败", command);
+		ShowFastTip(text.c_str());
+	}
+}
 
 VOID WINAPI MainWindow::UpdateThread(LPVOID lpFiberParameter)
 {

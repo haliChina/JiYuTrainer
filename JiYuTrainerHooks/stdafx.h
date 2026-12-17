@@ -11,6 +11,9 @@
 // Windows 头文件
 #include <windows.h>
 
+#include <gdiplus.h>
+#pragma comment(lib, "gdiplus.lib")
+
 
 
 // 在此处引用程序需要的其他标头

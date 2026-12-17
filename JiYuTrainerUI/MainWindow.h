@@ -89,6 +89,12 @@ private:
 	bool setDoNotShowTrayIcon = false;
 	bool setAutoUpdate = true;
 
+	// 画面替换 / 键盘锁拦截 / 广播窗口化比例（合并自 JiYuTrainer_Next 与 Dzjs Trainer）
+	bool setFakeScreenEnabled = false;
+	bool setBlockKeyboardLock = true;
+	int setWindowedPercent = 70;
+	std::wstring setFakeScreenImage;
+
 	int setCkInterval = 3100;
 
 	HelpWindow*currentHelpWindow = nullptr;
@@ -133,6 +139,17 @@ private:
 	sciter::dom::element check_allow_monitor;
 	sciter::dom::element check_auto_update;
 	sciter::dom::element check_allow_top;
+
+	sciter::dom::element check_block_keyboard_lock;
+	sciter::dom::element check_fake_screen;
+	sciter::dom::element link_choose_fake_screen;
+	sciter::dom::element link_clear_fake_screen;
+	sciter::dom::element link_windowed_size;
+	sciter::dom::element text_fakescreen_path;
+	sciter::dom::element text_fakescreen_status;
+	sciter::dom::element repair_message;
+	sciter::dom::element repair_list;
+	sciter::dom::element repair_status;
 
 	sciter::dom::element cmds_message;
 	sciter::dom::element common_message;
@@ -181,6 +198,14 @@ private:
 	void SaveSettings();
 	void SaveSettingsOnQuit();
 	void ResetSettings();
+
+	bool FakeScreenImageUsable() const;
+	void UpdateFakeScreenUi();
+	void UpdateWindowedSizeUi();
+	void ShowRepairPanel();
+	void RunRepairAll();
+	void RunRepairOne(int index);
+	void OpenRepairTool(int index);
 
 	static VOID WINAPI UpdateThread(LPVOID lpFiberParameter);
 	static void LogCallBack(const wchar_t*str, LogLevel level, LPARAM lParam);

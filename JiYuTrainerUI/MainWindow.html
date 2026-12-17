@@ -835,6 +835,65 @@
                 background: transparent;
             }
         }
+
+        /* 防护页与系统修复面板 */
+        #page_guard .form-item {
+            margin-top: 2px;
+        }
+        #page_guard .fs-line {
+            margin: 2px 30px 0 30px;
+            font-size: 12px;
+            color: #888;
+            height: 18px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        #repair_message {
+            top: 60px;
+            bottom: 80px;
+            padding: 10px 20px;
+        }
+        #repair_list {
+            height: 172px;
+            overflow-y: auto;
+            margin-top: 4px;
+        }
+        .repair-row {
+            display: block;
+            padding: 3px 0;
+            border-bottom: 1px dashed #e8e8e8;
+        }
+        .repair-info {
+            display: inline-block;
+            width: 245px;
+            vertical-align: middle;
+        }
+        .repair-info b {
+            display: block;
+            font-size: 13px;
+            color: #333;
+            line-height: 16px;
+        }
+        .repair-info span {
+            display: block;
+            font-size: 11px;
+            color: #999;
+            line-height: 14px;
+        }
+        .repair-btn {
+            padding: 2px 10px;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+        .repair-tools {
+            margin-top: 6px;
+            font-size: 12px;
+            line-height: 20px;
+        }
+        .repair-tools a {
+            margin-right: 6px;
+        }
     </style>
 </head>
 <body class="window-shadow">
@@ -892,7 +951,7 @@
             <!--Tab 按钮-->
             <div class="window-tab-con">
                 <div class="window-tab">
-                    <a class="btn-tab active" href="#" id="btn_tab_setting" style="width: 30px">设置</a><a class="btn-tab" href="#" id="btn_tab_debug" style="width: 30px;">调试</a><a class="btn-tab" href="#" id="btn_tab_about" style="width: 30px;">关于</a>
+                    <a class="btn-tab active" href="#" id="btn_tab_setting" style="width: 30px">设置</a><a class="btn-tab" href="#" id="btn_tab_debug" style="width: 30px;">调试</a><a class="btn-tab" href="#" id="btn_tab_about" style="width: 30px;">关于</a><a class="btn-tab" href="#" id="btn_tab_guard" style="width: 30px;">防护</a>
                 </div>
             </div>
             <!--Tab 关闭-->
@@ -981,6 +1040,37 @@
                     你喜欢 JiYu Trainer 吗？如果你喜欢，不妨向你的好友推荐一下这个软件吧！
                 </div>
             </div>
+            <div class="window-page" id="page_guard">
+                <h4 class="mb-0">画面与防护</h4>
+                <div class="from-group">
+                    <div class="form-check" style="width: 170px;" title="拦截教师端下发的键盘锁定命令（包括低级键盘钩子、BlockInput、隐藏或清空光标等）。默认开启，与是否允许教师控制无关。">
+                        <input type="checkbox" id="check_block_keyboard_lock" checked="checked" />
+                        <label for="check_block_keyboard_lock">拦截键盘锁定</label>
+                    </div>
+                    <div class="form-check" style="width: 150px;" title="开启后教师端监视/截屏时看到的是你选择的图片；未选择图片时显示黑屏。需要允许教师监视才会走抓屏路径。">
+                        <input type="checkbox" id="check_fake_screen" />
+                        <label for="check_fake_screen">替换屏幕画面</label>
+                    </div>
+
+                    <div class="form-item" style="margin-top: 6px;">
+                        <a href="#" id="link_choose_fake_screen" class="cfg-link cfg-link-left text-info" style="margin-left: 30px" title="选择一张图片（png/jpg/bmp），教师端抓屏时显示这张图片">选择替换图片</a>
+                        <a href="#" id="link_windowed_size" class="cfg-link cfg-link-right text-info" title="点击切换屏幕广播窗口化后的显示比例（50% - 90%）">广播窗口：70%</a>
+                    </div>
+                    <div class="form-item">
+                        <div class="fs-line"><span id="text_fakescreen_path"></span>&nbsp;<a href="#" id="link_clear_fake_screen" class="text-info" style="display: none;">清除</a></div>
+                        <div class="fs-line" id="text_fakescreen_status"></div>
+                    </div>
+
+                    <div class="form-item" style="margin-top: 16px;">
+                        <a href="#" id="link_system_repair" class="cfg-link cfg-link-left text-info" style="margin-left: 30px" title="检查并放开被机房策略锁住的任务管理器、注册表编辑器、命令提示符等系统入口">系统修复</a>
+                        <a href="#" id="link_repair_all" class="cfg-link cfg-link-right text-info" title="一键放开所有被锁住的系统入口">一键修复</a>
+                    </div>
+                </div>
+                <div class="text-center" style="margin-top:14px;">
+                    <a href="#" id="link_save_guard_setting" class="btn-common">保存设置</a>&nbsp;
+                    <a href="#" id="link_guard_setto_default" class="btn-common">恢复默认</a>&nbsp;
+                </div>
+            </div>
         </div>
         <!--扩展区域结束-->
         <!--普通提示框-->
@@ -1025,6 +1115,18 @@
                 <span>fuljydrv 强制卸载极域的保护驱动 <span class="text-danger">(有蓝屏风险 慎用)</span></span><br />
             </div>
 
+        </div>
+        <!--系统修复提示框-->
+        <div class="window-extend-area with-mask upper" id="repair_message">
+            <a href="#" class="title-close black" id="repair_message_close"></a>
+            <h3>系统修复</h3>
+            <p style="font-size: 12px; color: #888; margin-bottom: 2px;">逐项放开被机房策略锁住的系统入口，或直接点击「一键修复」。</p>
+            <div id="repair_list"></div>
+            <div class="text-center" style="margin-top: 4px;">
+                <a href="#" id="link_repair_all2" class="btn-common">一键修复</a>&nbsp;
+                <a href="#" id="repair_message_close2" class="btn-common">关闭</a>
+            </div>
+            <div id="repair_status" style="text-align: center; font-size: 12px; color: #e47e00; margin-top: 4px; height: 16px; overflow: hidden;"></div>
         </div>
         <div class="window-extend-area-mask upper"></div>
         <!--初次提示框-->
@@ -1156,6 +1258,8 @@
         $(#exit_message_close).onClick =  function (){ common_close_extend_area($(#exit_message)); }
         $(#exit_message_close2).onClick =  function (){ common_close_extend_area($(#exit_message)); }
         $(#cmds_message_close).onClick =  function (){ common_close_extend_area($(#cmds_message)); }
+        $(#repair_message_close).onClick =  function (){ common_close_extend_area($(#repair_message)); }
+        $(#repair_message_close2).onClick =  function (){ common_close_extend_area($(#repair_message)); }
         $(#isnew_message_close).onClick =  function (){ common_close_extend_area($(#isnew_message)); }
 
         //Tooltips
@@ -1184,6 +1288,7 @@
         $(#btn_tab_setting).onClick = function() { selectTab(this, $(#page_setting)); }
         $(#btn_tab_debug).onClick = function() { selectTab(this, $(#page_debug)); }
         $(#btn_tab_about).onClick = function() { selectTab(this, $(#page_about)); }
+        $(#btn_tab_guard).onClick = function() { selectTab(this, $(#page_guard)); }
 
         function showExitMessage() {
             $(#exit_message).attributes.addClass("shown");
@@ -1223,6 +1328,7 @@
         const hello_message = $(#hello_message);
         const power_message = $(#power_message);
         const update_message = $(#update_message);
+        const repair_message = $(#repair_message);
 
         function closeWindow(){
             if(extend_area.attributes.hasClass("shown")) extend_area.attributes.removeClass("shown");
@@ -1231,6 +1337,7 @@
             else  if(power_message.attributes.hasClass("shown")) power_message.attributes.removeClass("shown");
             else  if(exit_message.attributes.hasClass("shown"))  exit_message.attributes.removeClass("shown");
             else  if(hello_message.attributes.hasClass("shown")) hello_message.attributes.removeClass("shown");
+            else  if(repair_message.attributes.hasClass("shown")) repair_message.attributes.removeClass("shown");
             else {
                 body.onAnimationEnd = function(){
                     view.exitClick();
