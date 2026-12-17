@@ -16,7 +16,8 @@ jobs:
         uses: microsoft/setup-msbuild@v2
 
       - name: Python parser selftest
-        env:/n          PYTHONUTF8: '1'
+        env:
+          PYTHONUTF8: '1'
         run: python tools/jy_policy_parser.py selftest
 
       - name: Build JiYuTrainer (Release x86)
