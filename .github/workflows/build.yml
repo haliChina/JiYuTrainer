@@ -1,0 +1,37 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build-x86:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Python parser selftest
+        run: python tools/jy_policy_parser.py selftest
+
+      - name: Build JiYuTrainer (Release x86)
+        shell: cmd
+        run: msbuild JiYuTrainer.sln /t:JiYuTrainer /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143 /m /v:m /nologo
+
+      - name: Upload build outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-release-x86
+          path: |
+            Release/
+            JiYuTrainer/Release/
+            JiYuTrainerUI/Release/
+            JiYuTrainerHooks/Release/
+            JiYuTrainerUpdater/Release/
+          if-no-files-found: ignore
+          retention-days: 7
