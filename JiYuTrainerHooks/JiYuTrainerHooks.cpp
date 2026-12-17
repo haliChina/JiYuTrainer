@@ -139,6 +139,13 @@ fnSetCursor faSetCursor = NULL;
 fnClipCursor faClipCursor = NULL;
 fnSetCursorPos faSetCursorPos = NULL;
 fnBlockInput faBlockInput = NULL;
+fnInitiateSystemShutdownExW faInitiateSystemShutdownExW = NULL;
+fnInitiateSystemShutdownExA faInitiateSystemShutdownExA = NULL;
+fnInitiateSystemShutdownW faInitiateSystemShutdownW = NULL;
+fnInitiateSystemShutdownA faInitiateSystemShutdownA = NULL;
+fnNtShutdownSystem faNtShutdownSystem = NULL;
+fnNtSetSystemPowerState faNtSetSystemPowerState = NULL;
+fnNtInitiatePowerAction faNtInitiatePowerAction = NULL;
 fnEnableMenuItem faEnableMenuItem = NULL;
 fnSetClassLongA faSetClassLongA = NULL;
 fnSetClassLongW faSetClassLongW = NULL;
@@ -166,7 +173,9 @@ hk29 = 0, hk30 = 0, hk31 = 0, hk32 = 0,
 hk33 = 0, hk34 = 0, hk35 = 0, hk36 = 0,
 hk37 = 0, hk38 = 0, hk39 = 0, hk40 = 0,
 hk41 = 0, hk42 = 0, hk43 = 0, hk44 = 0,
-hk45 = 0, hk46 = 0, hk47 = 0;
+hk45 = 0, hk46 = 0, hk47 = 0,
+hk48 = 0, hk49 = 0, hk50 = 0, hk51 = 0,
+hk52 = 0, hk53 = 0, hk54 = 0;
 
 // 键盘锁拦截返回的假句柄（不要和 INVALID_HHOOK_MOUSE/KEYBOARD 的 1/2 冲突）
 #define INVALID_HHOOK_KEYBOARD_LOCK ((HHOOK)0x4B4C)
@@ -326,6 +335,39 @@ static void DestroyFakeScreenSurfaces()
 {
 	std::lock_guard<std::recursive_mutex> lock(g_fakeScreenMutex);
 	DestroyFakeScreenSurface();
+}
+
+// ---- 窗口化输入钩子跟踪（移植自 Dzjs Trainer GuardInput 的核心策略）----
+// 窗口化之后宿主还挂着的鼠标/键盘钩子会把键鼠全部吃掉，用户点桌面、点任务栏
+// 都没有反应。这里记录宿主装过的输入钩子，窗口化一生效就摘掉并复位全局输入状态，
+// 同时拒绝宿主在窗口化期间新装的输入钩子。
+struct InputHookSlot {
+	HHOOK hook;
+	int id;
+};
+static InputHookSlot g_inputHooks[8] = {};
+static std::mutex g_inputHookMutex;
+static bool windowedActive = false;
+
+static bool VIsInputHookId(int id)
+{
+	return id == WH_MOUSE || id == WH_MOUSE_LL || id == WH_KEYBOARD || id == WH_KEYBOARD_LL;
+}
+static void VRememberInputHook(HHOOK h, int id)
+{
+	if (!h || !VIsInputHookId(id)) return;
+	std::lock_guard<std::mutex> lock(g_inputHookMutex);
+	for (int i = 0; i < 8; ++i) {
+		if (g_inputHooks[i].hook == h) return;
+		if (!g_inputHooks[i].hook) { g_inputHooks[i].hook = h; g_inputHooks[i].id = id; return; }
+	}
+}
+static void VForgetInputHook(HHOOK h)
+{
+	if (!h) return;
+	std::lock_guard<std::mutex> lock(g_inputHookMutex);
+	for (int i = 0; i < 8; ++i)
+		if (g_inputHooks[i].hook == h) { g_inputHooks[i].hook = NULL; g_inputHooks[i].id = 0; }
 }
 
 void VUnloadAll() {
@@ -1210,6 +1252,8 @@ void VInstallHooks(VirusMode mode) {
 	HMODULE hShell32 = GetModuleHandle(L"shell32.dll");
 	HMODULE hDwmApi = GetModuleHandle(L"dwmapi.dll");
 	HMODULE hGdi32 = GetModuleHandle(L"gdi32.dll");
+	HMODULE hAdvapi32 = GetModuleHandle(L"advapi32.dll");
+	HMODULE hNtdll = GetModuleHandle(L"ntdll.dll");
 	HMODULE hLibJPEG20 = GetModuleHandle(L"LibJPEG20.dll");
 	HMODULE hLibAVCodec52 = GetModuleHandle(L"LibAVCodec52.dll");
 	HMODULE hFltLib = GetModuleHandle(L"FltLib.dll");
@@ -1259,6 +1303,17 @@ void VInstallHooks(VirusMode mode) {
 	faClipCursor = (fnClipCursor)GetProcAddress(hUser32, "ClipCursor");
 	faSetCursorPos = (fnSetCursorPos)GetProcAddress(hUser32, "SetCursorPos");
 	faBlockInput = (fnBlockInput)GetProcAddress(hUser32, "BlockInput");
+	if (hAdvapi32) {
+		faInitiateSystemShutdownExW = (fnInitiateSystemShutdownExW)GetProcAddress(hAdvapi32, "InitiateSystemShutdownExW");
+		faInitiateSystemShutdownExA = (fnInitiateSystemShutdownExA)GetProcAddress(hAdvapi32, "InitiateSystemShutdownExA");
+		faInitiateSystemShutdownW = (fnInitiateSystemShutdownW)GetProcAddress(hAdvapi32, "InitiateSystemShutdownW");
+		faInitiateSystemShutdownA = (fnInitiateSystemShutdownA)GetProcAddress(hAdvapi32, "InitiateSystemShutdownA");
+	}
+	if (hNtdll) {
+		faNtShutdownSystem = (fnNtShutdownSystem)GetProcAddress(hNtdll, "NtShutdownSystem");
+		faNtSetSystemPowerState = (fnNtSetSystemPowerState)GetProcAddress(hNtdll, "NtSetSystemPowerState");
+		faNtInitiatePowerAction = (fnNtInitiatePowerAction)GetProcAddress(hNtdll, "NtInitiatePowerAction");
+	}
 
 	if (hDwmApi) faDwmEnableComposition = (fnDwmEnableComposition)GetProcAddress(hDwmApi, "DwmEnableComposition");
 	if (hLibJPEG20) faEncodeToJPEGBuffer = (fnEncodeToJPEGBuffer)GetProcAddress(hLibJPEG20, "EncodeToJPEGBuffer");
@@ -1334,6 +1389,13 @@ void VInstallHooks(VirusMode mode) {
 		if (faClipCursor) hk45 = Mhook_SetHook((PVOID*)&faClipCursor, hkClipCursor);
 		if (faSetCursorPos) hk46 = Mhook_SetHook((PVOID*)&faSetCursorPos, hkSetCursorPos);
 		if (faBlockInput) hk47 = Mhook_SetHook((PVOID*)&faBlockInput, hkBlockInput);
+		if (faInitiateSystemShutdownExW) hk48 = Mhook_SetHook((PVOID*)&faInitiateSystemShutdownExW, hkInitiateSystemShutdownExW);
+		if (faInitiateSystemShutdownExA) hk49 = Mhook_SetHook((PVOID*)&faInitiateSystemShutdownExA, hkInitiateSystemShutdownExA);
+		if (faInitiateSystemShutdownW) hk50 = Mhook_SetHook((PVOID*)&faInitiateSystemShutdownW, hkInitiateSystemShutdownW);
+		if (faInitiateSystemShutdownA) hk51 = Mhook_SetHook((PVOID*)&faInitiateSystemShutdownA, hkInitiateSystemShutdownA);
+		if (faNtShutdownSystem) hk52 = Mhook_SetHook((PVOID*)&faNtShutdownSystem, hkNtShutdownSystem);
+		if (faNtSetSystemPowerState) hk53 = Mhook_SetHook((PVOID*)&faNtSetSystemPowerState, hkNtSetSystemPowerState);
+		if (faNtInitiatePowerAction) hk54 = Mhook_SetHook((PVOID*)&faNtInitiatePowerAction, hkNtInitiatePowerAction);
 	}
 	if (mode == VirusModeMaster) {
 
@@ -1396,6 +1458,13 @@ void VUnInstallHooks() {
 	if (hk45) Mhook_Unhook((PVOID*)&faClipCursor);
 	if (hk46) Mhook_Unhook((PVOID*)&faSetCursorPos);
 	if (hk47) Mhook_Unhook((PVOID*)&faBlockInput);
+	if (hk48) Mhook_Unhook((PVOID*)&faInitiateSystemShutdownExW);
+	if (hk49) Mhook_Unhook((PVOID*)&faInitiateSystemShutdownExA);
+	if (hk50) Mhook_Unhook((PVOID*)&faInitiateSystemShutdownW);
+	if (hk51) Mhook_Unhook((PVOID*)&faInitiateSystemShutdownA);
+	if (hk52) Mhook_Unhook((PVOID*)&faNtShutdownSystem);
+	if (hk53) Mhook_Unhook((PVOID*)&faNtSetSystemPowerState);
+	if (hk54) Mhook_Unhook((PVOID*)&faNtInitiatePowerAction);
 
 	VOutPutStatus(L"[D] UnInstall all hook");
 
@@ -1431,6 +1500,41 @@ HHOOK hKeyboardHook;
 
 HOOKPROC lpMouseHookfn = NULL;
 HOOKPROC lpKeyboardHookfn = NULL;
+
+static void VReleaseInputHooks()
+{
+	HHOOK list[8] = {};
+	int n = 0;
+	{
+		std::lock_guard<std::mutex> lock(g_inputHookMutex);
+		for (int i = 0; i < 8; ++i) {
+			if (g_inputHooks[i].hook) {
+				list[n++] = g_inputHooks[i].hook;
+				g_inputHooks[i].hook = NULL;
+				g_inputHooks[i].id = 0;
+			}
+		}
+	}
+	for (int i = 0; i < n; ++i)
+		if (faUnhookWindowsHookEx) faUnhookWindowsHookEx(list[i]);
+	// 光标裁剪、BlockInput 与光标可见性是全局状态，一并复位
+	if (faClipCursor) faClipCursor(NULL);
+	if (faBlockInput) faBlockInput(FALSE);
+	if (faShowCursor) {
+		for (int i = 0; i < 32 && faShowCursor(TRUE) < 0; ++i) {}
+	}
+	if (hMouseHook) {
+		if (faUnhookWindowsHookEx) faUnhookWindowsHookEx(hMouseHook);
+		hMouseHook = NULL;
+		lpMouseHookfn = NULL;
+	}
+	if (hKeyboardHook) {
+		if (faUnhookWindowsHookEx) faUnhookWindowsHookEx(hKeyboardHook);
+		hKeyboardHook = NULL;
+		lpKeyboardHookfn = NULL;
+	}
+	VOutPutStatus(L"[K] released input hooks n=%d", n);
+}
 
 LRESULT WINAPI LowLevelMouseProc(int nCode, WPARAM wParam, LPARAM lParam)
 {
@@ -1622,6 +1726,7 @@ BOOL WINAPI hkExitWindowsEx(UINT uFlags, DWORD dwReason) {
 	const wchar_t* op = L"";
 	if((uFlags & EWX_POWEROFF) == EWX_POWEROFF) op = L"关闭您的计算机";
 	else if ((uFlags & EWX_REBOOT) == EWX_REBOOT) op = L"重启您的计算机";
+	else if ((uFlags & EWX_HYBRID_SHUTDOWN) == EWX_HYBRID_SHUTDOWN) op = L"关闭您的计算机";
 	else if ((uFlags & EWX_LOGOFF) == EWX_LOGOFF) op = L"注销您的计算机";
 	wchar_t str[37];
 	swprintf_s(str, L"极域电子教室试图%s，是否允许极域继续操作？", op);
@@ -1629,6 +1734,57 @@ BOOL WINAPI hkExitWindowsEx(UINT uFlags, DWORD dwReason) {
 		return faExitWindowsEx(uFlags, dwReason);
 	SetLastError(ERROR_ACCESS_DENIED);
 	return FALSE;
+}
+
+// ---- 关机/重启拦截增强（移植自 Dzjs Trainer GuardProcess）----
+// 极域还可能走 InitiateSystemShutdown* 或 Nt* 电源接口，这些路径不经过 ExitWindowsEx。
+static const LONG kStatusAccessDenied = (LONG)0xC0000022;
+static bool ShutdownLikePowerAction(ULONG action) { return action >= 4 && action <= 6; }
+
+static bool VConfirmShutdown(const wchar_t* api, const wchar_t* op)
+{
+	wchar_t str[128];
+	swprintf_s(str, L"极域电子教室试图通过 %s %s，是否允许极域继续操作？", api, op);
+	return MessageBox(NULL, str, L"JiYu Killer 防护警告", MB_ICONEXCLAMATION | MB_YESNO) == IDYES;
+}
+BOOL WINAPI hkInitiateSystemShutdownExW(LPWSTR lpMachineName, LPWSTR lpMessage, DWORD dwTimeout, BOOL bForceAppsClosed, BOOL bRebootAfterShutdown, DWORD dwReason) {
+	if (VConfirmShutdown(L"InitiateSystemShutdownExW", bRebootAfterShutdown ? L"重启您的计算机" : L"关闭您的计算机"))
+		return faInitiateSystemShutdownExW(lpMachineName, lpMessage, dwTimeout, bForceAppsClosed, bRebootAfterShutdown, dwReason);
+	SetLastError(ERROR_ACCESS_DENIED);
+	return FALSE;
+}
+BOOL WINAPI hkInitiateSystemShutdownExA(LPSTR lpMachineName, LPSTR lpMessage, DWORD dwTimeout, BOOL bForceAppsClosed, BOOL bRebootAfterShutdown, DWORD dwReason) {
+	if (VConfirmShutdown(L"InitiateSystemShutdownExA", bRebootAfterShutdown ? L"重启您的计算机" : L"关闭您的计算机"))
+		return faInitiateSystemShutdownExA(lpMachineName, lpMessage, dwTimeout, bForceAppsClosed, bRebootAfterShutdown, dwReason);
+	SetLastError(ERROR_ACCESS_DENIED);
+	return FALSE;
+}
+BOOL WINAPI hkInitiateSystemShutdownW(LPWSTR lpMachineName, LPWSTR lpMessage, DWORD dwTimeout, BOOL bForceAppsClosed, BOOL bRebootAfterShutdown) {
+	if (VConfirmShutdown(L"InitiateSystemShutdownW", bRebootAfterShutdown ? L"重启您的计算机" : L"关闭您的计算机"))
+		return faInitiateSystemShutdownW(lpMachineName, lpMessage, dwTimeout, bForceAppsClosed, bRebootAfterShutdown);
+	SetLastError(ERROR_ACCESS_DENIED);
+	return FALSE;
+}
+BOOL WINAPI hkInitiateSystemShutdownA(LPSTR lpMachineName, LPSTR lpMessage, DWORD dwTimeout, BOOL bForceAppsClosed, BOOL bRebootAfterShutdown) {
+	if (VConfirmShutdown(L"InitiateSystemShutdownA", bRebootAfterShutdown ? L"重启您的计算机" : L"关闭您的计算机"))
+		return faInitiateSystemShutdownA(lpMachineName, lpMessage, dwTimeout, bForceAppsClosed, bRebootAfterShutdown);
+	SetLastError(ERROR_ACCESS_DENIED);
+	return FALSE;
+}
+LONG NTAPI hkNtShutdownSystem(ULONG action) {
+	if (VConfirmShutdown(L"NtShutdownSystem", L"关闭您的计算机"))
+		return faNtShutdownSystem ? faNtShutdownSystem(action) : kStatusAccessDenied;
+	return kStatusAccessDenied;
+}
+LONG NTAPI hkNtSetSystemPowerState(ULONG action, ULONG minState, ULONG flags) {
+	if (ShutdownLikePowerAction(action) && !VConfirmShutdown(L"NtSetSystemPowerState", L"关闭您的计算机"))
+		return kStatusAccessDenied;
+	return faNtSetSystemPowerState ? faNtSetSystemPowerState(action, minState, flags) : kStatusAccessDenied;
+}
+LONG NTAPI hkNtInitiatePowerAction(ULONG action, ULONG minState, ULONG flags, BOOLEAN asynchronous) {
+	if (ShutdownLikePowerAction(action) && !VConfirmShutdown(L"NtInitiatePowerAction", L"关闭您的计算机"))
+		return kStatusAccessDenied;
+	return faNtInitiatePowerAction ? faNtInitiatePowerAction(action, minState, flags, asynchronous) : kStatusAccessDenied;
 }
 HINSTANCE WINAPI hkShellExecuteW(HWND hwnd, LPCWSTR lpOperation, LPCWSTR lpFile, LPCWSTR lpParameters, LPCWSTR lpDirectory, INT nShowCmd) {
 
@@ -1815,6 +1971,11 @@ static HHOOK SetWindowsHookExImpl(int idHook, HOOKPROC lpfn, HINSTANCE hmod, DWO
 			VOutPutStatus(L"[K] keyboard lock blocked idHook=%d", idHook);
 			return INVALID_HHOOK_KEYBOARD_LOCK;
 		}
+		// 窗口化生效后，宿主再装鼠标/键盘钩子一律拒绝，避免窗口化后键鼠仍被吃掉。
+		if (windowedActive && VIsInputHookId(idHook)) {
+			VOutPutStatus(L"[K] input hook rejected after windowed idHook=%d", idHook);
+			return INVALID_HHOOK_KEYBOARD_LOCK;
+		}
 		if (!wide && (idHook == WH_MOUSE_LL || idHook == WH_MOUSE || idHook == WH_KEYBOARD_LL)) {
 			if (hmod == hLibTDMaster) {
 				switch (idHook)
@@ -1822,18 +1983,21 @@ static HHOOK SetWindowsHookExImpl(int idHook, HOOKPROC lpfn, HINSTANCE hmod, DWO
 				case WH_MOUSE_LL:
 					lpMouseHookfn = lpfn;
 					hMouseHook = faSetWindowsHookExA(idHook, LowLevelMouseProc, hmod, dwThreadId);
+					VRememberInputHook(hMouseHook, idHook);
 					VOutPutStatus(L"[K] hMouseHook WH_MOUSE_LL hooked 0x%08x", hMouseHook);
 					VOutPutStatus(L"[K] lpfn : 0x%08x hmod :  0x%08x dwThreadId : %d", hMouseHook, hmod, dwThreadId);
 					return (HHOOK)INVALID_HHOOK_MOUSE;
 				case WH_MOUSE:
 					lpMouseHookfn = lpfn;
 					hMouseHook = faSetWindowsHookExA(idHook, LowLevelMouseProc, hmod, dwThreadId);
+					VRememberInputHook(hMouseHook, idHook);
 					VOutPutStatus(L"[K] hMouseHook WH_MOUSE hooked 0x%08x", hMouseHook);
 					VOutPutStatus(L"[K] lpfn : 0x%08x hmod :  0x%08x dwThreadId : %d", hMouseHook, hmod, dwThreadId);
 					return (HHOOK)INVALID_HHOOK_MOUSE;
 				case WH_KEYBOARD_LL:
 					lpKeyboardHookfn = lpfn;
 					hKeyboardHook = faSetWindowsHookExA(idHook, LowLevelKeyboardProc, hmod, dwThreadId);
+					VRememberInputHook(hKeyboardHook, idHook);
 					VOutPutStatus(L"[K] hMouseHook WH_KEYBOARD_LL hooked 0x%08x", hKeyboardHook);
 					VOutPutStatus(L"[K] lpfn : 0x%08x hmod :  0x%08x dwThreadId : %d", hMouseHook, hmod, dwThreadId);
 					return (HHOOK)INVALID_HHOOK_KEYBOARD;
@@ -1842,11 +2006,15 @@ static HHOOK SetWindowsHookExImpl(int idHook, HOOKPROC lpfn, HINSTANCE hmod, DWO
 			return FALSE;
 		}
 	}
+	HHOOK h = NULL;
 	if (wide) {
-		if (faSetWindowsHookExW) return faSetWindowsHookExW(idHook, lpfn, hmod, dwThreadId);
-		return faSetWindowsHookExA(idHook, lpfn, hmod, dwThreadId);
+		h = faSetWindowsHookExW ? faSetWindowsHookExW(idHook, lpfn, hmod, dwThreadId)
+		                        : faSetWindowsHookExA(idHook, lpfn, hmod, dwThreadId);
+	} else {
+		h = faSetWindowsHookExA(idHook, lpfn, hmod, dwThreadId);
 	}
-	return faSetWindowsHookExA(idHook, lpfn, hmod, dwThreadId);
+	if (h) VRememberInputHook(h, idHook);
+	return h;
 }
 HHOOK WINAPI hkSetWindowsHookExA(int idHook, HOOKPROC lpfn, HINSTANCE hmod, DWORD dwThreadId)
 {
@@ -1866,6 +2034,7 @@ LRESULT WINAPI hkCallNextHookEx(HHOOK hhk, int nCode, WPARAM wParam, LPARAM lPar
 BOOL WINAPI hkUnhookWindowsHookEx(HHOOK hhk)
 {
 	if (hhk == INVALID_HHOOK_KEYBOARD_LOCK) return TRUE;
+	VForgetInputHook(hhk);
 	if (hhk == (HHOOK)INVALID_HHOOK_MOUSE) {
 		BOOL rs = faUnhookWindowsHookEx(hMouseHook);
 		hMouseHook = NULL;
@@ -2307,6 +2476,8 @@ INT_PTR CALLBACK JiYuWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPar
 		if (wParam)
 		{
 			SendMessage(hWnd, WM_SIZE, NULL, NULL);
+			windowedActive = true;
+			VReleaseInputHooks();
 			int percent = windowedPercent;
 			if (percent < 25) percent = 25;
 			if (percent > 95) percent = 95;
@@ -2320,6 +2491,7 @@ INT_PTR CALLBACK JiYuWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPar
 	{
 		jiYuWnds.remove(hWnd);
 		jiYuWndCanSize.remove(hWnd);
+		if (jiYuWnds.empty()) windowedActive = false;
 		VSwitchLockState(false);
 		isGbFounded = false;
 	}
