@@ -703,7 +703,15 @@ def main(argv=None):
 
 
 
+def _ensure_utf8_stdout():
+    """Windows 控制台默认代码页可能无法编码中文，统一切到 UTF-8。"""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
 if __name__ == "__main__":
-
+    _ensure_utf8_stdout()
     sys.exit(main())
-
