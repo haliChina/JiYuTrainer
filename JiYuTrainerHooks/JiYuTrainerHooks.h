@@ -177,6 +177,11 @@ typedef int(__cdecl *fnEncodeToJPEGBuffer)(int a1, int a2, int a3, int a4, int a
 typedef HWND(WINAPI*fnGetForegroundWindow)(VOID);
 typedef HDC (WINAPI *fnCreateDCW)(__in_opt LPCWSTR pwszDriver, __in_opt LPCWSTR pwszDevice, __in_opt LPCWSTR pszPort, __in_opt CONST DEVMODEW * pdm);
 typedef BOOL (WINAPI *fnDeleteDC)(HDC hDC);
+typedef BOOL (WINAPI *fnBitBlt)(HDC hdc, int x, int y, int cx, int cy, HDC hdcSrc, int xSrc, int ySrc, DWORD rop);
+typedef BOOL (WINAPI *fnStretchBlt)(HDC hdcDest, int xDest, int yDest, int wDest, int hDest, HDC hdcSrc, int xSrc, int ySrc, int wSrc, int hSrc, DWORD rop);
+typedef int (WINAPI *fnGetDIBits)(HDC hdc, HBITMAP hbm, UINT start, UINT cLines, LPVOID lpvBits, LPBITMAPINFO lpbmi, UINT usage);
+typedef BOOL (WINAPI *fnPrintWindow)(HWND hwnd, HDC hdcBlt, UINT nFlags);
+typedef HDC (WINAPI *fnCreateDCA)(__in_opt LPCSTR pwszDriver, __in_opt LPCSTR pwszDevice, __in_opt LPCSTR pszPort, __in_opt CONST DEVMODEA * pdm);
 typedef HHOOK (WINAPI *fnSetWindowsHookExW)(__in int idHook, __in HOOKPROC lpfn, __in_opt HINSTANCE hmod, __in DWORD dwThreadId);
 typedef int (WINAPI *fnShowCursor)(BOOL bShow);
 typedef HCURSOR (WINAPI *fnSetCursor)(HCURSOR hCursor);
@@ -313,6 +318,11 @@ BOOL __cdecl hkEncodeToJPEGBuffer(int a1, int a2, int a3, int a4, int a5, DWORD 
 HWND WINAPI hkGetForegroundWindow(VOID);
 HDC WINAPI hkCreateDCW(__in_opt LPCWSTR pwszDriver, __in_opt LPCWSTR pwszDevice, __in_opt LPCWSTR pszPort, __in_opt CONST DEVMODEW * pdm);
 BOOL WINAPI hkDeleteDC(HDC hDC);
+HDC WINAPI hkCreateDCA(__in_opt LPCSTR pwszDriver, __in_opt LPCSTR pwszDevice, __in_opt LPCSTR pszPort, __in_opt CONST DEVMODEA * pdm);
+BOOL WINAPI hkBitBlt(HDC hdc, int x, int y, int cx, int cy, HDC hdcSrc, int xSrc, int ySrc, DWORD rop);
+BOOL WINAPI hkStretchBlt(HDC hdcDest, int xDest, int yDest, int wDest, int hDest, HDC hdcSrc, int xSrc, int ySrc, int wSrc, int hSrc, DWORD rop);
+int WINAPI hkGetDIBits(HDC hdc, HBITMAP hbm, UINT start, UINT cLines, LPVOID lpvBits, LPBITMAPINFO lpbmi, UINT usage);
+BOOL WINAPI hkPrintWindow(HWND hwnd, HDC hdcBlt, UINT nFlags);
 HHOOK WINAPI hkSetWindowsHookExW(__in int idHook, __in HOOKPROC lpfn, __in_opt HINSTANCE hmod, __in DWORD dwThreadId);
 int WINAPI hkShowCursor(BOOL bShow);
 HCURSOR WINAPI hkSetCursor(HCURSOR hCursor);

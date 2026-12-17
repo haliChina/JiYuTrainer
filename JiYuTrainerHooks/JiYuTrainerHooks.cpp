@@ -133,6 +133,11 @@ fnEncodeToJPEGBuffer faEncodeToJPEGBuffer = NULL;
 fnGetForegroundWindow faGetForegroundWindow = NULL;
 fnCreateDCW faCreateDCW = NULL;
 fnDeleteDC faDeleteDC = NULL;
+fnBitBlt faBitBlt = NULL;
+fnStretchBlt faStretchBlt = NULL;
+fnGetDIBits faGetDIBits = NULL;
+fnPrintWindow faPrintWindow = NULL;
+fnCreateDCA faCreateDCA = NULL;
 fnSetWindowsHookExW faSetWindowsHookExW = NULL;
 fnShowCursor faShowCursor = NULL;
 fnSetCursor faSetCursor = NULL;
@@ -176,6 +181,7 @@ hk41 = 0, hk42 = 0, hk43 = 0, hk44 = 0,
 hk45 = 0, hk46 = 0, hk47 = 0,
 hk48 = 0, hk49 = 0, hk50 = 0, hk51 = 0,
 hk52 = 0, hk53 = 0, hk54 = 0;
+bool hk55 = 0, hk56 = 0, hk57 = 0, hk58 = 0, hk59 = 0;
 
 // 键盘锁拦截返回的假句柄（不要和 INVALID_HHOOK_MOUSE/KEYBOARD 的 1/2 冲突）
 #define INVALID_HHOOK_KEYBOARD_LOCK ((HHOOK)0x4B4C)
@@ -1274,7 +1280,7 @@ void VInstallHooks(VirusMode mode) {
 	faCallNextHookEx = (fnCallNextHookEx)GetProcAddress(hUser32, "CallNextHookEx");
 	faUnhookWindowsHookEx = (fnUnhookWindowsHookEx)GetProcAddress(hUser32, "UnhookWindowsHookEx");
 	faGetDesktopWindow = (fnGetDesktopWindow)GetProcAddress(hUser32, "GetDesktopWindow");
-	faGetWindowDC = (fnGetWindowDC)GetProcAddress(hUser32, "GetDesktopWindow");
+	faGetWindowDC = (fnGetWindowDC)GetProcAddress(hUser32, "GetWindowDC");
 	faGetForegroundWindow = (fnGetForegroundWindow)GetProcAddress(hUser32, "GetForegroundWindow");
 	faEnableMenuItem = (fnEnableMenuItem)GetProcAddress(hUser32, "EnableMenuItem");
 	faSetClassLongA = (fnSetClassLongA)GetProcAddress(hUser32, "SetClassLongA");
@@ -1297,6 +1303,11 @@ void VInstallHooks(VirusMode mode) {
 
 	faCreateDCW = (fnCreateDCW)GetProcAddress(hGdi32, "CreateDCW");
 	faDeleteDC = (fnDeleteDC)GetProcAddress(hGdi32, "DeleteDC");
+	faBitBlt = (fnBitBlt)GetProcAddress(hGdi32, "BitBlt");
+	faStretchBlt = (fnStretchBlt)GetProcAddress(hGdi32, "StretchBlt");
+	faGetDIBits = (fnGetDIBits)GetProcAddress(hGdi32, "GetDIBits");
+	faPrintWindow = (fnPrintWindow)GetProcAddress(hUser32, "PrintWindow");
+	faCreateDCA = (fnCreateDCA)GetProcAddress(hGdi32, "CreateDCA");
 	faSetWindowsHookExW = (fnSetWindowsHookExW)GetProcAddress(hUser32, "SetWindowsHookExW");
 	faShowCursor = (fnShowCursor)GetProcAddress(hUser32, "ShowCursor");
 	faSetCursor = (fnSetCursor)GetProcAddress(hUser32, "SetCursor");
@@ -1396,6 +1407,11 @@ void VInstallHooks(VirusMode mode) {
 		if (faNtShutdownSystem) hk52 = Mhook_SetHook((PVOID*)&faNtShutdownSystem, hkNtShutdownSystem);
 		if (faNtSetSystemPowerState) hk53 = Mhook_SetHook((PVOID*)&faNtSetSystemPowerState, hkNtSetSystemPowerState);
 		if (faNtInitiatePowerAction) hk54 = Mhook_SetHook((PVOID*)&faNtInitiatePowerAction, hkNtInitiatePowerAction);
+		if (faCreateDCA) hk59 = Mhook_SetHook((PVOID*)&faCreateDCA, hkCreateDCA);
+		if (faBitBlt) hk55 = Mhook_SetHook((PVOID*)&faBitBlt, hkBitBlt);
+		if (faStretchBlt) hk56 = Mhook_SetHook((PVOID*)&faStretchBlt, hkStretchBlt);
+		if (faGetDIBits) hk57 = Mhook_SetHook((PVOID*)&faGetDIBits, hkGetDIBits);
+		if (faPrintWindow) hk58 = Mhook_SetHook((PVOID*)&faPrintWindow, hkPrintWindow);
 	}
 	if (mode == VirusModeMaster) {
 
@@ -1465,6 +1481,11 @@ void VUnInstallHooks() {
 	if (hk52) Mhook_Unhook((PVOID*)&faNtShutdownSystem);
 	if (hk53) Mhook_Unhook((PVOID*)&faNtSetSystemPowerState);
 	if (hk54) Mhook_Unhook((PVOID*)&faNtInitiatePowerAction);
+	if (hk55) Mhook_Unhook((PVOID*)&faBitBlt);
+	if (hk56) Mhook_Unhook((PVOID*)&faStretchBlt);
+	if (hk57) Mhook_Unhook((PVOID*)&faGetDIBits);
+	if (hk58) Mhook_Unhook((PVOID*)&faPrintWindow);
+	if (hk59) Mhook_Unhook((PVOID*)&faCreateDCA);
 
 	VOutPutStatus(L"[D] UnInstall all hook");
 
@@ -2170,6 +2191,200 @@ HDC WINAPI hkCreateDCW(LPCWSTR pwszDriver, LPCWSTR pwszDevice, LPCWSTR pszPort, 
 	}
 	return faCreateDCW(pwszDriver, pwszDevice, pszPort, pdm);
 }
+HDC WINAPI hkCreateDCA(LPCSTR pwszDriver, LPCSTR pwszDevice, LPCSTR pszPort, const DEVMODEA * pdm)
+{
+	if (isGbFounded)
+		return faCreateDCA(pwszDriver, pwszDevice, pszPort, pdm);
+
+	if (loaded && ((pwszDriver && lstrcmpA(pwszDriver, "DISPLAY") == 0) || (pwszDevice && lstrcmpA(pwszDevice, "DISPLAY") == 0)))
+	{
+		FakeScreenMode mode = GetFakeScreenMode();
+		if (mode == FakeScreenModeBlocked)
+		{
+			SetLastError(ERROR_ACCESS_DENIED);
+			return NULL;
+		}
+		if (mode == FakeScreenModeImage)
+			return AcquireFakeScreenDC();
+	}
+	return faCreateDCA(pwszDriver, pwszDevice, pszPort, pdm);
+}
+
+// ---- GDI 抓屏路径替换（参考 Dzjs GuardWindow 的屏幕 DC 判据，用本分支的 FakeScreen 表面实现）----
+// 除了 GetWindowDC/CreateDCW 直接返回假画面之外，还要覆盖宿主抓屏的另外几条路：
+//   BitBlt/StretchBlt 从屏幕 DC 拷贝、GetDIBits 直接从屏幕 DC 读像素、PrintWindow 按窗口抓图。
+// 先让真实调用完成，再用假画面覆盖目标 DC/缓冲区，调用方仍然拿到成功返回值。
+enum ScreenDcKind
+{
+	ScreenDcNone,
+	ScreenDcWindow,
+	ScreenDcDisplay
+};
+
+static ScreenDcKind ClassifyScreenDc(HDC dc)
+{
+	if (!dc) return ScreenDcNone;
+	// 不能调用 GetDesktopWindow()：它已被 hkGetDesktopWindow 钩住，这里需要真实句柄。
+	HWND desk = desktopWindow;
+	if (!desk && faGetDesktopWindow) desk = faGetDesktopWindow();
+	if (!desk) return ScreenDcNone;
+
+	HWND owner = WindowFromDC(dc);
+	if (owner) return owner == desk ? ScreenDcWindow : ScreenDcNone;
+	// owner 为空的有两种：内存 DC（OBJ_MEMDC）和显示设备 DC（OBJ_DC + DT_RASDISPLAY）。
+	if (GetObjectType(dc) == OBJ_DC && GetDeviceCaps(dc, TECHNOLOGY) == DT_RASDISPLAY)
+		return ScreenDcDisplay;
+	return ScreenDcNone;
+}
+
+static bool IsScreenCaptureInto(HDC src, HDC dest)
+{
+	const ScreenDcKind kind = ClassifyScreenDc(src);
+	if (kind == ScreenDcNone) return false;
+	if (kind == ScreenDcWindow) return true;
+	// 显示设备 DC 也会被用于正常绘制，只有目标是内存 DC 时才当作抓屏。
+	return GetObjectType(dest) == OBJ_MEMDC;
+}
+
+static bool IsScreenDibSource(HDC hdc, HBITMAP hbm)
+{
+	const ScreenDcKind kind = ClassifyScreenDc(hdc);
+	if (kind == ScreenDcWindow) return true;
+	if (kind != ScreenDcDisplay) return false;
+	BITMAP bm = {};
+	if (!hbm || GetObjectW(hbm, sizeof(bm), &bm) != sizeof(bm)) return false;
+	return bm.bmWidth >= GetDeviceCaps(hdc, HORZRES)
+		&& bm.bmHeight >= GetDeviceCaps(hdc, VERTRES);
+}
+
+static bool OverlayFakeScreenRect(HDC destDC, BOOL stretch, int dx, int dy, int dw, int dh,
+	int sx, int sy, int sw, int sh)
+{
+	if (!destDC || dw <= 0 || dh <= 0 || sw <= 0 || sh <= 0) return false;
+	// 持有递归锁，避免覆盖绘制期间共享表面被并发销毁。
+	std::lock_guard<std::recursive_mutex> lock(g_fakeScreenMutex);
+	if (GetFakeScreenMode() == FakeScreenModeReal) return false;
+	HDC fakeDC = AcquireFakeScreenDC();
+	if (!fakeDC || fakeDC == destDC) return false;
+
+	if (!stretch)
+	{
+		if (!faBitBlt) return false;
+		return faBitBlt(destDC, dx, dy, dw, dh, fakeDC, sx, sy, SRCCOPY) != FALSE;
+	}
+	if (!faStretchBlt) return false;
+	const int oldMode = SetStretchBltMode(destDC, COLORONCOLOR);
+	const BOOL ok = faStretchBlt(destDC, dx, dy, dw, dh, fakeDC, sx, sy, sw, sh, SRCCOPY);
+	if (oldMode) SetStretchBltMode(destDC, oldMode);
+	return ok != FALSE;
+}
+
+static bool WriteFakeScreenToDib(LPVOID bits, int width, int rows, int fullHeight, int startRow,
+	int stride, WORD bitCount, bool bottomUp)
+{
+	if (!bits || width <= 0 || rows <= 0 || fullHeight <= 0 || stride <= 0) return false;
+	if (bitCount != 24 && bitCount != 32) return false;
+
+	std::lock_guard<std::recursive_mutex> lock(g_fakeScreenMutex);
+	HDC fakeDC = AcquireFakeScreenDC();
+	const int fakeW = g_fakeScreenWidth;
+	const int fakeH = g_fakeScreenHeight;
+	const DWORD* src = g_fakeScreenPixels;
+	if (!fakeDC || !src || fakeW <= 0 || fakeH <= 0) return false;
+
+	const int bytesPerPixel = bitCount / 8;
+	if (stride < width * bytesPerPixel) return false;
+
+	for (int i = 0; i < rows; ++i)
+	{
+		const int dibRow = startRow + i;
+		if (dibRow < 0 || dibRow >= fullHeight) break;
+		const int rowFromTop = bottomUp ? (fullHeight - 1 - dibRow) : dibRow;
+		int screenY = (int)((INT64)rowFromTop * fakeH / fullHeight);
+		if (screenY < 0) screenY = 0;
+		if (screenY >= fakeH) screenY = fakeH - 1;
+
+		const DWORD* srow = src + (size_t)screenY * (size_t)fakeW;
+		BYTE* drow = (BYTE*)bits + (size_t)i * (size_t)stride;
+		for (int x = 0; x < width; ++x)
+		{
+			int screenX = (int)((INT64)x * fakeW / width);
+			if (screenX < 0) screenX = 0;
+			if (screenX >= fakeW) screenX = fakeW - 1;
+			const DWORD px = srow[screenX];
+			BYTE* d = drow + (size_t)x * bytesPerPixel;
+			d[0] = (BYTE)(px & 0xFF);
+			d[1] = (BYTE)((px >> 8) & 0xFF);
+			d[2] = (BYTE)((px >> 16) & 0xFF);
+			if (bytesPerPixel == 4) d[3] = 0xFF;
+		}
+	}
+	return true;
+}
+
+BOOL WINAPI hkBitBlt(HDC hdc, int x, int y, int cx, int cy, HDC hdcSrc, int xSrc, int ySrc, DWORD rop)
+{
+	if (!faBitBlt) { SetLastError(ERROR_PROC_NOT_FOUND); return FALSE; }
+	const BOOL result = faBitBlt(hdc, x, y, cx, cy, hdcSrc, xSrc, ySrc, rop);
+	if (!result || !loaded) return result;
+	if (rop != SRCCOPY && rop != (SRCCOPY | CAPTUREBLT)) return result;
+	if (!IsScreenCaptureInto(hdcSrc, hdc)) return result;
+	OverlayFakeScreenRect(hdc, FALSE, x, y, cx, cy, xSrc, ySrc, cx, cy);
+	return result;
+}
+
+BOOL WINAPI hkStretchBlt(HDC hdcDest, int xDest, int yDest, int wDest, int hDest, HDC hdcSrc, int xSrc, int ySrc, int wSrc, int hSrc, DWORD rop)
+{
+	if (!faStretchBlt) { SetLastError(ERROR_PROC_NOT_FOUND); return FALSE; }
+	const BOOL result = faStretchBlt(hdcDest, xDest, yDest, wDest, hDest, hdcSrc, xSrc, ySrc, wSrc, hSrc, rop);
+	if (!result || !loaded) return result;
+	if (rop != SRCCOPY && rop != (SRCCOPY | CAPTUREBLT)) return result;
+	if (!IsScreenCaptureInto(hdcSrc, hdcDest)) return result;
+	OverlayFakeScreenRect(hdcDest, TRUE, xDest, yDest, wDest, hDest, xSrc, ySrc, wSrc, hSrc);
+	return result;
+}
+
+int WINAPI hkGetDIBits(HDC hdc, HBITMAP hbm, UINT start, UINT cLines, LPVOID lpvBits, LPBITMAPINFO lpbmi, UINT usage)
+{
+	if (!faGetDIBits) { SetLastError(ERROR_PROC_NOT_FOUND); return 0; }
+	const int result = faGetDIBits(hdc, hbm, start, cLines, lpvBits, lpbmi, usage);
+	if (!loaded || result <= 0 || !lpvBits || !lpbmi) return result;
+	if (!IsScreenDibSource(hdc, hbm)) return result;
+
+	const LONG rawWidth = lpbmi->bmiHeader.biWidth;
+	const WORD bitCount = lpbmi->bmiHeader.biBitCount;
+	if (rawWidth <= 0 || bitCount < 8) return result;
+	const int width = (int)rawWidth;
+	const int stride = (int)((((DWORD)width * bitCount) + 31) / 32 * 4);
+	const LONG rawHeight = lpbmi->bmiHeader.biHeight;
+	const int fullHeight = rawHeight < 0 ? (int)-rawHeight : (int)rawHeight;
+	const bool bottomUp = rawHeight > 0;
+
+	if (lpbmi->bmiHeader.biCompression == BI_RGB
+		&& WriteFakeScreenToDib(lpvBits, width, result, fullHeight, (int)start, stride, bitCount, bottomUp))
+		return result;
+	// 其余位深 / 压缩格式统一回落黑屏。
+	FillMemory(lpvBits, (SIZE_T)stride * (SIZE_T)result, 0);
+	return result;
+}
+
+BOOL WINAPI hkPrintWindow(HWND hwnd, HDC hdcBlt, UINT nFlags)
+{
+	if (!faPrintWindow) { SetLastError(ERROR_PROC_NOT_FOUND); return FALSE; }
+	const BOOL result = faPrintWindow(hwnd, hdcBlt, nFlags);
+	if (!result || !loaded || !hdcBlt) return result;
+	if (GetFakeScreenMode() == FakeScreenModeReal) return result;
+
+	RECT rc = {};
+	const int clip = GetClipBox(hdcBlt, &rc);
+	if (clip != ERROR && clip != NULLREGION && rc.right > rc.left && rc.bottom > rc.top)
+	{
+		OverlayFakeScreenRect(hdcBlt, TRUE, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top,
+			0, 0, screenWidth, screenHeight);
+	}
+	return result;
+}
+
 BOOL WINAPI hkDeleteDC(HDC hDC)
 {
 	if (loaded) {

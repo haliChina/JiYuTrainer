@@ -12,7 +12,8 @@
   - `tools/jy_policy_parser.py`：FPPA 白名单 / MESS / ANNO 报文的离线解析工具，`selftest` 自检通过。
   - `JiYuTrainer/JyProtocol.h`：端口、魔数、字段偏移常量。
 - **画面替换（来自 [zsyn666/JiYuTrainer_Next](https://github.com/zsyn666/JiYuTrainer_Next)）**
-  - 在 hooks 中按 `FakeScreenMode`（Real / Blocked / Image）重定向 `GetDesktopWindow` / `GetWindowDC` / `CreateDCW` 抓屏路径，支持用本地图片替换教师端看到的画面，失败时回退黑屏；并新增 `DeleteDC` 钩子避免误删共享表面。
+  - 在 hooks 中按 `FakeScreenMode`（Real / Blocked / Image）重定向 `GetDesktopWindow` / `GetWindowDC` / `CreateDCW` / `CreateDCA` 抓屏路径，支持用本地图片替换教师端看到的画面，失败时回退黑屏；并新增 `DeleteDC` 钩子避免误删共享表面。
+  - 补齐 GDI 抓屏路径（参考 Dzjs 的屏幕 DC 判据）：`BitBlt` / `StretchBlt` 在源为屏幕 DC 时用假画面覆盖目标 DC，`GetDIBits` 在读取屏幕位图时覆写像素缓冲区（24/32bpp，其余位深回落黑屏），`PrintWindow` 在真实抓取后覆盖抓取结果；修复原版 `faGetWindowDC` 误从 `GetDesktopWindow` 解析的问题。
   - 老 Sciter UI 新增「防护」页：选择图片、开关替换、状态提示。
 - **防护与修复（重写自 [yunsjxh/Dzjs-Trainer](https://github.com/yunsjxh/Dzjs-Trainer) 的成果，界面全部沿用原版 Sciter HTML UI，未引入其 C++ 自绘界面）**
   - 键盘锁拦截：`BlockKeyboardLock`（默认开）拦截 `WH_KEYBOARD`/`WH_KEYBOARD_LL` 钩子（A/W 两版），并拦截 `ShowCursor(FALSE)`、`SetCursor(NULL)`、`ClipCursor`、`SetCursorPos`、`BlockInput(TRUE)`。
@@ -20,7 +21,7 @@
   - 系统修复：18 项被机房策略锁住的系统入口（任务管理器、注册表编辑器、命令提示符、运行框、控制面板、驱动器盘符、隐藏文件、IFEO 劫持等）逐项或一键放开，并提供 12 个系统工具入口。
   - 窗口化输入钩子释放：记录宿主安装的鼠标/键盘钩子（含转发的 TDMaster 钩子），窗口化生效时摘除并复位 `ClipCursor`/`BlockInput`/`ShowCursor`，窗口化期间拒绝宿主新装的输入钩子。
   - 关机/重启拦截增强：除 `ExitWindowsEx` 外，新增 `InitiateSystemShutdownExW/A`、`InitiateSystemShutdownW/A`、`NtShutdownSystem`、`NtSetSystemPowerState`、`NtInitiatePowerAction` 的弹窗确认拦截。
-- **未合并的部分**：Dzjs Trainer 的 x64 驱动、DXGI 抓屏与视频替换、`BitBlt`/`StretchBlt`/`PrintWindow`/`GetDIBits` 抓屏路径替换、多产品识别/进程兼容、独立更新器等。画面替换仅覆盖 Next 的 `GetDesktopWindow`/`GetWindowDC`/`CreateDCW` 三条抓屏路径；其余依赖额外驱动或与 Dzjs 自有的 ReplaceState 状态机深度耦合，不在本次研究合并范围内。
+- **未合并的部分**：Dzjs Trainer 的 x64 驱动、DXGI 抓屏与视频替换、多产品识别/进程兼容、独立更新器等。抓屏替换以本分支的 `FakeScreen` 表面实现，未引入 Dzjs 的 ReplaceState 状态机与编码器替换路径；其余依赖额外驱动的部分不在本次研究合并范围内。
 
 ## 设置项（`JiYuTrainer.ini` 的 `[JTSettings]`）
 
