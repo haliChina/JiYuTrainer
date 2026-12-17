@@ -1,5 +1,7 @@
 # JiYu Trainer（haliChina 研究合并分支）
 
+![build](https://github.com/haliChina/JiYuTrainer/actions/workflows/build.yml/badge.svg)
+
 > 本仓库是 [imengyu/JiYuTrainer](https://github.com/imengyu/JiYuTrainer) 的 fork，用于极域电子教室协议的防御性研究。上游已标记为废弃，本分支仅作为研究用途，不用于破解或绕过任何组织的安全管理。
 
 ## 本分支合并的内容
