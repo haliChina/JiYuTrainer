@@ -2043,7 +2043,7 @@ BOOL WINAPI hkUnhookWindowsHookEx(HHOOK hhk)
 	}
 	if (hhk == (HHOOK)INVALID_HHOOK_KEYBOARD) {
 		BOOL rs = faUnhookWindowsHookEx(hKeyboardHook);
-		hMouseHook = hKeyboardHook;
+		hKeyboardHook = NULL;
 		VOutPutStatus(L"[K] hKeyboardHook Unkooked !");
 		return rs;
 	}
@@ -2196,9 +2196,9 @@ DWORD WINAPI hkSetClassLongW(HWND hWnd, int nIndex, LONG dwNewLong)
 {
 	if (loaded) {
 		if(nIndex == GCL_STYLE && (dwNewLong & CS_NOCLOSE) == CS_NOCLOSE)
-			return faSetClassLongA(hWnd, nIndex, dwNewLong ^ CS_NOCLOSE);
+			return faSetClassLongW(hWnd, nIndex, dwNewLong ^ CS_NOCLOSE);
 	}
-	return faSetClassLongA(hWnd, nIndex, dwNewLong);
+	return faSetClassLongW(hWnd, nIndex, dwNewLong);
 }
 
 //HOOK Virus stub

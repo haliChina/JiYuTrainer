@@ -18,7 +18,9 @@
   - 键盘锁拦截：`BlockKeyboardLock`（默认开）拦截 `WH_KEYBOARD`/`WH_KEYBOARD_LL` 钩子（A/W 两版），并拦截 `ShowCursor(FALSE)`、`SetCursor(NULL)`、`ClipCursor`、`SetCursorPos`、`BlockInput(TRUE)`。
   - 广播窗口化比例：`WindowedPercent`（25-95，默认 70），替代原先固定的 3/4 × 4/5。
   - 系统修复：18 项被机房策略锁住的系统入口（任务管理器、注册表编辑器、命令提示符、运行框、控制面板、驱动器盘符、隐藏文件、IFEO 劫持等）逐项或一键放开，并提供 12 个系统工具入口。
-- **未合并的部分**：Dzjs Trainer 的 x64 驱动、DXGI 抓屏与视频替换、多产品识别/进程兼容、独立更新器等。这些依赖额外驱动或大量自绘代码，不在本次研究合并范围内。
+  - 窗口化输入钩子释放：记录宿主安装的鼠标/键盘钩子（含转发的 TDMaster 钩子），窗口化生效时摘除并复位 `ClipCursor`/`BlockInput`/`ShowCursor`，窗口化期间拒绝宿主新装的输入钩子。
+  - 关机/重启拦截增强：除 `ExitWindowsEx` 外，新增 `InitiateSystemShutdownExW/A`、`InitiateSystemShutdownW/A`、`NtShutdownSystem`、`NtSetSystemPowerState`、`NtInitiatePowerAction` 的弹窗确认拦截。
+- **未合并的部分**：Dzjs Trainer 的 x64 驱动、DXGI 抓屏与视频替换、`BitBlt`/`StretchBlt`/`PrintWindow`/`GetDIBits` 抓屏路径替换、多产品识别/进程兼容、独立更新器等。画面替换仅覆盖 Next 的 `GetDesktopWindow`/`GetWindowDC`/`CreateDCW` 三条抓屏路径；其余依赖额外驱动或与 Dzjs 自有的 ReplaceState 状态机深度耦合，不在本次研究合并范围内。
 
 ## 设置项（`JiYuTrainer.ini` 的 `[JTSettings]`）
 
