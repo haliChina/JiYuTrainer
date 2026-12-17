@@ -24,6 +24,11 @@ jobs:
         shell: cmd
         run: msbuild JiYuTrainer.sln /t:JiYuTrainer /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143 /m /v:m /nologo
 
+      - name: Verify release strings (UTF-8 / no mojibake)
+        env:
+          PYTHONUTF8: '1'
+        run: python tools/verify_release.py Release/JiYuTrainer.exe
+
       - name: Upload build outputs
         if: always()
         uses: actions/upload-artifact@v4

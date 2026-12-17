@@ -31,6 +31,15 @@
 | `BlockKeyboardLock` | TRUE | 拦截键盘锁定与输入封锁 |
 | `WindowedPercent` | 70 | 广播窗口化比例（25-95） |
 
+## 源码编码约定
+
+原仓库的 C++ 源码与 HTML 混杂 GBK / UTF-8 编码，在非中文代码页的构建机（如 GitHub Actions 的英文版 `windows-latest`）上会被 MSVC 按 cp1252 解读，导致程序运行时界面与状态文案全部乱码。本分支已统一为：
+
+- 参与编译的 C/C++ 源码与 Sciter HTML 全部使用 **UTF-8 with BOM**，HTML `<head>` 内附 `<meta charset="utf-8" />`；`.rc` 保持 UTF-16LE。
+- 四个 vcxproj 的 `ClCompile` 均加入 `/utf-8`（源码与执行字符集统一为 UTF-8）。
+- 构建后运行 `python tools/verify_release.py Release/JiYuTrainer.exe`，检查产物中存在正确的 UTF-16 中文字符串、不存在 cp1252 乱码、内嵌 HTML 为 UTF-8。
+- 修改源码请保持 UTF-8 BOM + 原有换行风格，不要用会改变编码的编辑器。
+
 ---
 
 # 已废弃。本项目将永远不再更新

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 //
 // JyProtocol.h - JiYu (Mythware) classroom protocol reference constants.
 //

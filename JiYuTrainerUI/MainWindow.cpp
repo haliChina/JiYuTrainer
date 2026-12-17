@@ -1,4 +1,4 @@
-#include "stdafx.h"
+ï»¿#include "stdafx.h"
 #include "MainWindow.h"
 #include "UpdaterWindow.h"
 #include "ConfigWindow.h"
@@ -269,7 +269,7 @@ void MainWindow::OnWmHotKey(WPARAM wParam)
 	}
 	if (wParam == hotkeySwFull) {
 		if(!currentWorker->SwitchFakeFull())
-			ShowTrayBaloonTip(L"JiYu Trainer ÌáÊ¾", L"ÄúÒÑÍË³ö¼Ù×°È«ÆÁÄ£Ê½");
+			ShowTrayBaloonTip(L"JiYu Trainer æç¤º", L"æ‚¨å·²é€€å‡ºå‡è£…å…¨å±æ¨¡å¼");
 	}
 }
 void MainWindow::OnWmTimer(WPARAM wParam)
@@ -302,15 +302,15 @@ void MainWindow::OnWmUser(WPARAM wParam, LPARAM lParam)
 	if (lParam == WM_RBUTTONDOWN)
 	{
 		POINT pt;
-		GetCursorPos(&pt);//È¡Êó±ê×ø±ê  
-		SetForegroundWindow(_hWnd);//½â¾öÔÚ²Ëµ¥Íâµ¥»÷×ó¼ü²Ëµ¥²»ÏûÊ§µÄÎÊÌâ  
-		TrackPopupMenu(hMenuTray, TPM_RIGHTBUTTON, pt.x - 177, pt.y, NULL, _hWnd, NULL);//ÏÔÊ¾²Ëµ¥²¢»ñÈ¡Ñ¡ÏîID  
+		GetCursorPos(&pt);//å–é¼ æ ‡åæ ‡  
+		SetForegroundWindow(_hWnd);//è§£å†³åœ¨èœå•å¤–å•å‡»å·¦é”®èœå•ä¸æ¶ˆå¤±çš„é—®é¢˜  
+		TrackPopupMenu(hMenuTray, TPM_RIGHTBUTTON, pt.x - 177, pt.y, NULL, _hWnd, NULL);//æ˜¾ç¤ºèœå•å¹¶è·å–é€‰é¡¹ID  
 	}
 }
 void MainWindow::OnRunCmd(LPCWSTR cmd)
 {
 	wstring cmdx(cmd);
-	if (cmdx == L"") ShowFastTip(L"<h4>ÇëÊäÈëÃüÁî£¡</h4>");
+	if (cmdx == L"") ShowFastTip(L"<h4>è¯·è¾“å…¥å‘½ä»¤ï¼</h4>");
 	else {
 		bool succ = true;
 		vector<wstring> cmds;
@@ -319,11 +319,11 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 		wstring cmd = (cmds)[0];
 		if (cmd == L"killst") {
 			if (currentWorker->Kill())
-				currentLogger->Log(L"ÒÑ³É¹¦½áÊø¼«Óò½ø³Ì");
+				currentLogger->Log(L"å·²æˆåŠŸç»“æŸæåŸŸè¿›ç¨‹");
 		}
 		else if (cmd == L"rerunst") {
 			if (currentWorker->Rerun())
-				currentLogger->Log(L"ÒÑ³É¹¦ÔËĞĞ¼«Óò½ø³Ì");
+				currentLogger->Log(L"å·²æˆåŠŸè¿è¡ŒæåŸŸè¿›ç¨‹");
 		}
 		else if (cmd == L"kill") {
 			if (len >= 2) {
@@ -331,20 +331,20 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 				if (len >= 3)  force = ((cmds)[2] == L"true");
 				currentWorker->KillProcess(_wtoi((cmds)[1].c_str()), force);
 			}
-			else currentLogger->LogError(L"È±ÉÙ²ÎÊı (pid)");
+			else currentLogger->LogError(L"ç¼ºå°‘å‚æ•° (pid)");
 		}
 		else if (cmd == L"findps") {
 			if (len >= 2) {
 				DWORD pid = 0;
 				LPCWSTR procName = (cmds)[1].c_str();
-				if (currentWorker->FindProcess(procName, &pid)) currentLogger->LogError(L"½ø³ÌÃûÎª£º%s µÄµÚÒ»¸ö½ø³ÌPID Îª£º%d", procName, pid);
-				else currentLogger->LogError(L"Î´ÕÒµ½½ø³Ì£º%s", procName);
+				if (currentWorker->FindProcess(procName, &pid)) currentLogger->LogError(L"è¿›ç¨‹åä¸ºï¼š%s çš„ç¬¬ä¸€ä¸ªè¿›ç¨‹PID ä¸ºï¼š%d", procName, pid);
+				else currentLogger->LogError(L"æœªæ‰¾åˆ°è¿›ç¨‹ï¼š%s", procName);
 			}
-			else currentLogger->LogError(L"È±ÉÙ²ÎÊı (pid)");
+			else currentLogger->LogError(L"ç¼ºå°‘å‚æ•° (pid)");
 		}
 		else if (cmd == L"ss") { 
 			currentWorker->RunOperation(TrainerWorkerOpVirusBoom);
-			currentLogger->Log(L"ÒÑ·¢ËÍ ss ÃüÁî"); 
+			currentLogger->Log(L"å·²å‘é€ ss å‘½ä»¤"); 
 		}
 		else if (cmd == L"sss") {
 			currentWorker->RunOperation(TrainerWorkerOpVirusQuit);
@@ -362,23 +362,23 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 				if (StrEqual(str, L"-c")) {
 					KillTimer(_hWnd, TIMER_AUTO_SHUT);
 					autoShutSec = 0;
-					currentLogger->Log(L"¹Ø»úÒÑÈ¡Ïû");
+					currentLogger->Log(L"å…³æœºå·²å–æ¶ˆ");
 				}
 				else {
 					autoShutSec = _wtoi(str);
 					SetTimer(_hWnd, TIMER_AUTO_SHUT, 1000, NULL);
-					currentLogger->Log(L"Ô¤¶¨½«ÔÚ %d Ãëºó¹Ø»ú£¬ÊäÈë sst -c È¡Ïû¹Ø»ú", autoShutSec);
+					currentLogger->Log(L"é¢„å®šå°†åœ¨ %d ç§’åå…³æœºï¼Œè¾“å…¥ sst -c å–æ¶ˆå…³æœº", autoShutSec);
 				}
 			}
 			else {
-				currentLogger->Log(L"Ô¤¶¨½«ÔÚ %d Ãëºó¹Ø»ú£¬ÊäÈë sst -c È¡Ïû¹Ø»ú", autoShutSec);
+				currentLogger->Log(L"é¢„å®šå°†åœ¨ %d ç§’åå…³æœºï¼Œè¾“å…¥ sst -c å–æ¶ˆå…³æœº", autoShutSec);
 			}
 		}
 		else if (cmd == L"ssss") currentApp->RunOperation(AppOperationKShutdown);
 		else if (cmd == L"sssr") currentApp->RunOperation(AppOperationKReboot);
 		else if (cmd == L"ckend") { 
 			currentWorker->RunOperation(TrainerWorkerOpVirusQuit); 
-			currentLogger->Log(L"ÒÑÓë¼«Óò·ÖÀë");
+			currentLogger->Log(L"å·²ä¸æåŸŸåˆ†ç¦»");
 		}
 		else if (cmd == L"unloaddrv") {
 			currentApp->RunOperation(AppOperationUnLoadDriver);
@@ -388,11 +388,11 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 		}
 		else if (cmd == L"fuljydrv") {
 			currentWorker->RunOperation(TrainerWorkerOp4);
-			currentLogger->LogWarn2(L"´Ë²Ù×÷¹ıÓÚÎ£ÏÕ£¬ÒÑ¾­ÆúÓÃ");
+			currentLogger->LogWarn2(L"æ­¤æ“ä½œè¿‡äºå±é™©ï¼Œå·²ç»å¼ƒç”¨");
 		}
 		else if (cmd == L"inspector") sciter::dom::element(get_root()).call_function("runInspector");
 		else if (cmd == L"whereisi") {
-			currentLogger->Log(L"±¾³ÌĞòÂ·¾¶ÊÇ£º%s", currentApp->GetFullPath());
+			currentLogger->Log(L"æœ¬ç¨‹åºè·¯å¾„æ˜¯ï¼š%s", currentApp->GetFullPath());
 		}
 		else if (cmd == L"testupdate") {
 			UpdaterWindow u(_hWnd);
@@ -400,20 +400,20 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 		}	
 		else if (cmd == L"jypasswd") { 
 			LPCWSTR passwd;
-			int res = MessageBox(_hWnd, L"ÄúÊÇ·ñÏ£ÍûÊ¹ÓÃ½âÃÜÄ£Ê½¶ÁÈ¡¼«ÓòÃÜÂë£¿\nÑ¡Ôñ [ÊÇ]  Ê¹ÓÃ½âÃÜÄ£Ê½¶ÁÈ¡¼«ÓòÃÜÂë£¬ÊÊÓÃÓÚ¼«Óò6.0°æ±¾\nÑ¡Ôñ [·ñ]  ÔòÖ±½Ó¶ÁÈ¡¼«Óò×¢²á±íÃÜÂë£¬ÊÊÓÃÓÚ¼«ÓòÀÏ°æ±¾", L"JiYuTrainer - ÌáÊ¾", MB_ICONASTERISK | MB_YESNOCANCEL);
+			int res = MessageBox(_hWnd, L"æ‚¨æ˜¯å¦å¸Œæœ›ä½¿ç”¨è§£å¯†æ¨¡å¼è¯»å–æåŸŸå¯†ç ï¼Ÿ\né€‰æ‹© [æ˜¯]  ä½¿ç”¨è§£å¯†æ¨¡å¼è¯»å–æåŸŸå¯†ç ï¼Œé€‚ç”¨äºæåŸŸ6.0ç‰ˆæœ¬\né€‰æ‹© [å¦]  åˆ™ç›´æ¥è¯»å–æåŸŸæ³¨å†Œè¡¨å¯†ç ï¼Œé€‚ç”¨äºæåŸŸè€ç‰ˆæœ¬", L"JiYuTrainer - æç¤º", MB_ICONASTERISK | MB_YESNOCANCEL);
 			if (res == IDYES) passwd = (LPCWSTR)currentWorker->RunOperation(TrainerWorkerOp3);
 			else if (res == IDNO) passwd = (LPCWSTR)currentWorker->RunOperation(TrainerWorkerOp2);
 			else return;
 			if (passwd) {
 				if (StrEmepty(passwd)) {
-					MessageBox(_hWnd, L"ÒÑ³É¹¦¶ÁÈ¡¼«ÓòÃÜÂë£¬ÃÜÂëÎª¿Õ¡£", L"JiYuTrainer - ÌáÊ¾", MB_ICONINFORMATION);
+					MessageBox(_hWnd, L"å·²æˆåŠŸè¯»å–æåŸŸå¯†ç ï¼Œå¯†ç ä¸ºç©ºã€‚", L"JiYuTrainer - æç¤º", MB_ICONINFORMATION);
 				}
 				else {
-					FAST_STR_BINDER(str, L"ÒÑ³É¹¦¶ÁÈ¡¼«ÓòÃÜÂë£¬\nÃÜÂëÊÇ£º%s", 128, passwd);
-					MessageBox(_hWnd, str, L"JiYuTrainer - ÌáÊ¾", MB_ICONINFORMATION);
+					FAST_STR_BINDER(str, L"å·²æˆåŠŸè¯»å–æåŸŸå¯†ç ï¼Œ\nå¯†ç æ˜¯ï¼š%s", 128, passwd);
+					MessageBox(_hWnd, str, L"JiYuTrainer - æç¤º", MB_ICONINFORMATION);
 				}
 			}
-			else MessageBox(_hWnd, L"¼«Óòµç×Ó½ÌÊÒÃÜÂë¶ÁÈ¡Ê§°Ü£¡»òĞíÄã¿ÉÒÔÓÃ mythware_super_password ÊÔÊÔ", L"JiYuTrainer - ÌáÊ¾", MB_ICONEXCLAMATION);
+			else MessageBox(_hWnd, L"æåŸŸç”µå­æ•™å®¤å¯†ç è¯»å–å¤±è´¥ï¼æˆ–è®¸ä½ å¯ä»¥ç”¨ mythware_super_password è¯•è¯•", L"JiYuTrainer - æç¤º", MB_ICONEXCLAMATION);
 		}
 		else if (cmd == L"attack") {
 			if (currentAttackWindow == nullptr)
@@ -422,41 +422,41 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 				currentAttackWindow->Show();
 		}
 		else if (cmd == L"unload_netfilter") {
-			if (MessageBox(_hWnd, L"ÄúÊÇ·ñÏ£Íû½â³ı¼«ÓòµÄÍøÂç¿ØÖÆ£¿´Ë²Ù×÷»áĞ¶ÔØ¼«ÓòµÄÍøÂç¹ıÂËÇı¶¯£¬Ğ¶ÔØÒÔºóÍøÂç½«²»ÊÜÆä¿ØÖÆ¡£\n" 
-				"Ğ¶ÔØ¹ı³ÌÖĞ¿ÉÄÜ¿¨¶Ù£¬ÇëµÈ´ı³ÌĞòÖ´ĞĞÍê³É¡£\n´Ë²Ù×÷Ö»ĞèÖ´ĞĞÒ»´Î¼´¿É¡£\nÌáÊ¾£ºÔÚĞ¶ÔØÍê³ÉÒÔºó×îºÃÔÚ¡°¿ØÖÆÃæ°å¡±>"
-				"¡°ÍøÂçºÍ¹²ÏíÖĞĞÄ¡±>¡°¸ü¸ÄÊÊÅäÆ÷Ñ¡Ïî¡±£¬Ñ¡±¾µØÁ¬½Ó£¬ÓÒ¼ü½ûÓÃÔÙÆôÓÃ£¬ÕâÑù¿ÉÒÔÖØÆôÍøÂçÊ¹ÉèÖÃÉúĞ§¡£", L"JiYuTrainer - ÌáÊ¾", MB_ICONWARNING | MB_YESNO) == IDYES)
+			if (MessageBox(_hWnd, L"æ‚¨æ˜¯å¦å¸Œæœ›è§£é™¤æåŸŸçš„ç½‘ç»œæ§åˆ¶ï¼Ÿæ­¤æ“ä½œä¼šå¸è½½æåŸŸçš„ç½‘ç»œè¿‡æ»¤é©±åŠ¨ï¼Œå¸è½½ä»¥åç½‘ç»œå°†ä¸å—å…¶æ§åˆ¶ã€‚\n" 
+				"å¸è½½è¿‡ç¨‹ä¸­å¯èƒ½å¡é¡¿ï¼Œè¯·ç­‰å¾…ç¨‹åºæ‰§è¡Œå®Œæˆã€‚\næ­¤æ“ä½œåªéœ€æ‰§è¡Œä¸€æ¬¡å³å¯ã€‚\næç¤ºï¼šåœ¨å¸è½½å®Œæˆä»¥åæœ€å¥½åœ¨â€œæ§åˆ¶é¢æ¿â€>"
+				"â€œç½‘ç»œå’Œå…±äº«ä¸­å¿ƒâ€>â€œæ›´æ”¹é€‚é…å™¨é€‰é¡¹â€ï¼Œé€‰æœ¬åœ°è¿æ¥ï¼Œå³é”®ç¦ç”¨å†å¯ç”¨ï¼Œè¿™æ ·å¯ä»¥é‡å¯ç½‘ç»œä½¿è®¾ç½®ç”Ÿæ•ˆã€‚", L"JiYuTrainer - æç¤º", MB_ICONWARNING | MB_YESNO) == IDYES)
 				if (currentWorker->RunOperation(TrainerWorkerOp5))
-					MessageBox(_hWnd, L"Ğ¶ÔØ¼«ÓòµÄÍøÂç¹ıÂËÇı¶¯³É¹¦", L"JiYuTrainer - ÌáÊ¾", MB_ICONINFORMATION);
+					MessageBox(_hWnd, L"å¸è½½æåŸŸçš„ç½‘ç»œè¿‡æ»¤é©±åŠ¨æˆåŠŸ", L"JiYuTrainer - æç¤º", MB_ICONINFORMATION);
 		}
 		else if (cmd == L"uj") {
 			if (currentWorker) {
-				//Ğ¶ÔØ²¡¶¾
+				//å¸è½½ç—…æ¯’
 				currentWorker->RunOperation(TrainerWorkerOpVirusBoom);
 				currentWorker->RunOperation(TrainerWorkerOpForceUnLoadVirus);
 			}
 		}
 #if _DEBUG
-		else if (cmd == L"test") currentLogger->Log(L"²âÊÔÃüÁî£¬ÎŞ¹¦ÄÜ");
+		else if (cmd == L"test") currentLogger->Log(L"æµ‹è¯•å‘½ä»¤ï¼Œæ— åŠŸèƒ½");
 		else if (cmd == L"test2") currentWorker->SendMessageToVirus(L"test2:f");
 		else if (cmd == L"test3") MessageBox(hWndMain, L"MessageBox", L"test3", 0);
 		else if (cmd == L"test5") {
-			ShowUpdateMessage(L"ÄúµÄ JiYu Trainer ÊÇ×îĞÂ°æ±¾", L"ÄúµÄ JiYu Trainer ÊÇ×îĞÂµÄ°æ±¾! Ê±³£¸üĞÂÊÇ¸öºÃÏ°¹ß£¬¿ÉÒÔ¸øÄã´øÀ´¸üºÃµÄÈí¼şÊ¹ÓÃÌåÑé");
+			ShowUpdateMessage(L"æ‚¨çš„ JiYu Trainer æ˜¯æœ€æ–°ç‰ˆæœ¬", L"æ‚¨çš„ JiYu Trainer æ˜¯æœ€æ–°çš„ç‰ˆæœ¬! æ—¶å¸¸æ›´æ–°æ˜¯ä¸ªå¥½ä¹ æƒ¯ï¼Œå¯ä»¥ç»™ä½ å¸¦æ¥æ›´å¥½çš„è½¯ä»¶ä½¿ç”¨ä½“éªŒ");
 		}
 		else if (cmd == L"test6") {
-			ShowUpdateMessage(L"¸üĞÂÊ§°Ü", L"¼ì²é¸üĞÂÊ§°Ü£¬Çë¼ì²éÄúµÄÍøÂçÁ¬½Ó£¿");
+			ShowUpdateMessage(L"æ›´æ–°å¤±è´¥", L"æ£€æŸ¥æ›´æ–°å¤±è´¥ï¼Œè¯·æ£€æŸ¥æ‚¨çš„ç½‘ç»œè¿æ¥ï¼Ÿ");
 		}
 		else if (cmd == L"test7") {
-			ShowUpdateMessage(L"¸üĞÂ·şÎñÆ÷·µ»ØÁË´íÎóµÄ½á¹û", L"(¡Ño¡Ñ)£¿Ôã¸â£¬¸üĞÂ·şÎñÆ÷³öÁËÒ»µã¹ÊÕÏ£¬ÇëÄãÉÔºóÔÙÊÔ");
+			ShowUpdateMessage(L"æ›´æ–°æœåŠ¡å™¨è¿”å›äº†é”™è¯¯çš„ç»“æœ", L"(âŠ™oâŠ™)ï¼Ÿç³Ÿç³•ï¼Œæ›´æ–°æœåŠ¡å™¨å‡ºäº†ä¸€ç‚¹æ•…éšœï¼Œè¯·ä½ ç¨åå†è¯•");
 		}
 #endif
 		else if (cmd == L"version") {
-			currentLogger->Log(L"µ±Ç°°æ±¾ÊÇ£º%hs", CURRENT_VERSION);
+			currentLogger->Log(L"å½“å‰ç‰ˆæœ¬æ˜¯ï¼š%hs", CURRENT_VERSION);
 		}
 		else if (cmd == L"config") {
 			ShowMoreSettings(_hWnd);
 		}
 		else if (cmd == L"crash") {
-			currentLogger->Log(L"²âÊÔ±ÀÀ£¹¦ÄÜ");
+			currentLogger->Log(L"æµ‹è¯•å´©æºƒåŠŸèƒ½");
 			currentApp->RunOperation(AppOperation3);
 		}
 		else if (cmd == L"exit" || cmd == L"quit") {
@@ -466,14 +466,14 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 		else if (cmd == L"hide") { ShowWindow(hWndMain, SW_HIDE); }
 		else {
 			succ = false;
-			ShowFastMessage(L"Î´ÖªÃüÁî", L"Òª²é¿´ËùÓĞÃüÁî¼°Ê¹ÓÃ·½·¨£¬ÇëÔÚÔ´´úÂëÖĞ²é¿´¡£");
+			ShowFastMessage(L"æœªçŸ¥å‘½ä»¤", L"è¦æŸ¥çœ‹æ‰€æœ‰å‘½ä»¤åŠä½¿ç”¨æ–¹æ³•ï¼Œè¯·åœ¨æºä»£ç ä¸­æŸ¥çœ‹ã€‚");
 		}
 		if (succ) input_cmd.set_value(sciter::value(L""));
 	}
 }
 void MainWindow::OnFirstShow()
 {
-	//ÈÈ¼ü
+	//çƒ­é”®
 	hotkeyShowHide = GlobalAddAtom(L"HotKeyShowHide");
 	hotkeySwFull = GlobalAddAtom(L"HotKeySwFull");
 
@@ -483,13 +483,13 @@ void MainWindow::OnFirstShow()
 	UINT mod = 0, vk = 0;
 	SysHlp::HotKeyCtlToKeyCode(setHotKeyShowHide, &mod, &vk);
 	if (!RegisterHotKey(_hWnd, hotkeyShowHide, mod, vk))
-		currentLogger->LogWarn(L"ÈÈ¼ü ¿ìËÙÏÔÊ¾/Òş²Ø´°¿Ú ×¢²áÊ§°Ü£¬Çë¼ì²éÊÇ·ñÓĞ³ÌĞòÕ¼ÓÃ£¬´íÎó£º%d", GetLastError());
+		currentLogger->LogWarn(L"çƒ­é”® å¿«é€Ÿæ˜¾ç¤º/éšè—çª—å£ æ³¨å†Œå¤±è´¥ï¼Œè¯·æ£€æŸ¥æ˜¯å¦æœ‰ç¨‹åºå ç”¨ï¼Œé”™è¯¯ï¼š%d", GetLastError());
 
 	SysHlp::HotKeyCtlToKeyCode(setHotKeyFakeFull, &mod, &vk);
 	if (!RegisterHotKey(_hWnd, hotkeySwFull, mod, vk))
-		currentLogger->LogWarn(L"ÈÈ¼ü ½ô¼±È«ÆÁ ×¢²áÊ§°Ü£¬Çë¼ì²éÊÇ·ñÓĞ³ÌĞòÕ¼ÓÃ£¬´íÎó£º%d", GetLastError());
+		currentLogger->LogWarn(L"çƒ­é”® ç´§æ€¥å…¨å± æ³¨å†Œå¤±è´¥ï¼Œè¯·æ£€æŸ¥æ˜¯å¦æœ‰ç¨‹åºå ç”¨ï¼Œé”™è¯¯ï¼š%d", GetLastError());
 
-	//ÍĞÅÌÍ¼±ê
+	//æ‰˜ç›˜å›¾æ ‡
 	WM_TASKBARCREATED = RegisterWindowMessage(TEXT("TaskbarCreated"));
 	CreateTrayIcon(_hWnd);
 	hMenuTray = LoadMenu(currentApp->GetInstance(), MAKEINTRESOURCE(IDR_MAINMENU));
@@ -501,33 +501,33 @@ void MainWindow::OnFirstShow()
 	SetMenuItemBitmaps(hMenuTray, IDM_EXIT, MF_BITMAP, hIconExit, hIconExit);
 	SetMenuItemBitmaps(hMenuTray, IDM_HELP, MF_BITMAP, hIconHelp, hIconHelp);
 
-	//³õÊ¼»¯¿ØÖÆÆ÷
+	//åˆå§‹åŒ–æ§åˆ¶å™¨
 	currentWorker->Init();
 	currentWorker->Start();
 
-	//ÏÔÊ¾ÖØÆôÌáÊ¾
+	//æ˜¾ç¤ºé‡å¯æç¤º
 	if (currentApp->IsCommandExists(L"r1")) {
 		currentLogger->LogInfo(L"Reboot mode 1");
-		ShowFastMessage(L"¸Õ²Å½ø³ÌÒâÍâÍË³ö", L"¼«Óò¿ÉÄÜÊÔÍ¼½áÊø±¾½ø³Ì£¬»òÊÇÆäËûÈí¼ş£¨±ÈÈçÈÎÎñ¹ÜÀíÆ÷£©½áÊøÁË±¾½ø³Ì£¬ÎªÁË°²È«£¬ÎÒÃÇÒÑ¾­ÖØÆôÁËÈí¼ş½ø³Ì£¬ÄúÈç¹ûÒªÍË³ö±¾Èí¼şµÄ»°£¬ÇëÊÖ¶¯µã»÷ÍĞÅÌÍ¼±ê>ÍË³öÈí¼ş¡£");
+		ShowFastMessage(L"åˆšæ‰è¿›ç¨‹æ„å¤–é€€å‡º", L"æåŸŸå¯èƒ½è¯•å›¾ç»“æŸæœ¬è¿›ç¨‹ï¼Œæˆ–æ˜¯å…¶ä»–è½¯ä»¶ï¼ˆæ¯”å¦‚ä»»åŠ¡ç®¡ç†å™¨ï¼‰ç»“æŸäº†æœ¬è¿›ç¨‹ï¼Œä¸ºäº†å®‰å…¨ï¼Œæˆ‘ä»¬å·²ç»é‡å¯äº†è½¯ä»¶è¿›ç¨‹ï¼Œæ‚¨å¦‚æœè¦é€€å‡ºæœ¬è½¯ä»¶çš„è¯ï¼Œè¯·æ‰‹åŠ¨ç‚¹å‡»æ‰˜ç›˜å›¾æ ‡>é€€å‡ºè½¯ä»¶ã€‚");
 	}
 	else if (currentApp->IsCommandExists(L"r2")) {
 		currentLogger->LogInfo(L"Reboot mode 2");
-		ShowFastTip(L"¸Õ²ÅÒâÍâÓë²¡¶¾Ê§È¥ÁªÏµ£¬ÏÖÒÑÉ±ËÀ¼«Óò²¢ÖØÆôÈí¼şÖ÷½ø³Ì");
+		ShowFastTip(L"åˆšæ‰æ„å¤–ä¸ç—…æ¯’å¤±å»è”ç³»ï¼Œç°å·²æ€æ­»æåŸŸå¹¶é‡å¯è½¯ä»¶ä¸»è¿›ç¨‹");
 	}
 	else if (currentApp->IsCommandExists(L"r3")) {
 		currentLogger->LogInfo(L"Reboot mode 3");
-		ShowFastTip(L"Èí¼şÒÑÖØÆô");
+		ShowFastTip(L"è½¯ä»¶å·²é‡å¯");
 	}
 
 	if (currentApp->IsCommandExists(L"ia")) {
-		ShowFastMessage(L"¸üĞÂÍê³É£¡", L"ÄúÒÑ¾­¸üĞÂµ½Èí¼ş×îĞÂ°æ±¾£¬ÎÒÃÇÅ¬Á¦±£Ö¤ÄúµÄ×î¼ÑÊ¹ÓÃÌåÑé£¬Ê±³£¸üĞÂÊÇ·Ç³£ºÃµÄ×ö·¨¡£");
+		ShowFastMessage(L"æ›´æ–°å®Œæˆï¼", L"æ‚¨å·²ç»æ›´æ–°åˆ°è½¯ä»¶æœ€æ–°ç‰ˆæœ¬ï¼Œæˆ‘ä»¬åŠªåŠ›ä¿è¯æ‚¨çš„æœ€ä½³ä½¿ç”¨ä½“éªŒï¼Œæ—¶å¸¸æ›´æ–°æ˜¯éå¸¸å¥½çš„åšæ³•ã€‚");
 	}
 
-	//ÔËĞĞ¸üĞÂ
+	//è¿è¡Œæ›´æ–°
 	if (setAutoUpdate)
 		CreateThread(NULL, NULL, (LPTHREAD_START_ROUTINE)UpdateThread, this, 0, NULL);
 
-	currentLogger->LogInfo(L"¿ØÖÆÆ÷ÒÑÆô¶¯");
+	currentLogger->LogInfo(L"æ§åˆ¶å™¨å·²å¯åŠ¨");
 
 	if (currentApp->GetAppIsHiddenMode()) {
 		hideTipShowed = true;
@@ -545,45 +545,45 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			if (setTopMost) {
 				setTopMost = false;
 				btn_top.set_attribute("class", L"btn-footers btn-top ml-0");
-				tooltip_top.set_text(L"±¾´°¿ÚÖÃ¶¥");
+				tooltip_top.set_text(L"æœ¬çª—å£ç½®é¡¶");
 				KillTimer(_hWnd, TIMER_AOP);
 				SetWindowPos(hWndMain, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
 			}
 			else {
 				setTopMost = true;
 				btn_top.set_attribute("class", L"btn-footers btn-top ml-0 topmost");
-				tooltip_top.set_text(L"È¡ÏûÖÃ¶¥");
+				tooltip_top.set_text(L"å–æ¶ˆç½®é¡¶");
 				SetTimer(_hWnd, TIMER_AOP, 400, NULL);
 				SetWindowPos(hWndMain, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
 			}
 		}
 		else if (ele.get_attribute("id") == L"btn_kill") {
 			if (currentWorker->Kill())
-				ShowFastTip(L"<h4>ÒÑ³É¹¦½áÊø¼«Óòµç×Ó½ÌÊÒ</h4>");
+				ShowFastTip(L"<h4>å·²æˆåŠŸç»“æŸæåŸŸç”µå­æ•™å®¤</h4>");
 		}
 		else if (ele.get_attribute("id") == L"btn_restart") {
 			if (currentWorker->Rerun())
-				ShowFastTip(L"<h4>ÒÑÆô¶¯¼«Óòµç×Ó½ÌÊÒ</h4>");
+				ShowFastTip(L"<h4>å·²å¯åŠ¨æåŸŸç”µå­æ•™å®¤</h4>");
 		}
 		else if (ele.get_attribute("id") == L"link_save_setting") {
 			SaveSettings();
-			ShowFastTip(L"<h4>ÉèÖÃ±£´æ³É¹¦£¡</h4>");
+			ShowFastTip(L"<h4>è®¾ç½®ä¿å­˜æˆåŠŸï¼</h4>");
 		}
 		else if (ele.get_attribute("id") == L"link_setto_default") {
 			ResetSettings();
-			ShowFastTip(L"<h4>ÒÑ»Ö¸´Ä¬ÈÏÉèÖÃ</h4>");
+			ShowFastTip(L"<h4>å·²æ¢å¤é»˜è®¤è®¾ç½®</h4>");
 		}
 		else if (ele.get_attribute("id") == L"link_checkupdate") {
-			ShowFastTip(L"ÕıÔÚ¼ì²é¸üĞÂ... ");
+			ShowFastTip(L"æ­£åœ¨æ£€æŸ¥æ›´æ–°... ");
 			if (JUpdater_CheckInternet()) {
 				int updateStatus = JUpdater_CheckUpdate(true);
 				CloseFastTip();
-				if (updateStatus == UPDATE_STATUS_LATEST)  ShowUpdateMessage(L"ÄúµÄ JiYu Trainer ÊÇ×îĞÂ°æ±¾", L"ÄúµÄ JiYu Trainer ÊÇ×îĞÂµÄ°æ±¾£¡Ê±³£¸üĞÂÊÇ¸öºÃÏ°¹ß£¬¿ÉÒÔ¸øÄã´øÀ´¸üºÃµÄÈí¼şÊ¹ÓÃÌåÑé");
+				if (updateStatus == UPDATE_STATUS_LATEST)  ShowUpdateMessage(L"æ‚¨çš„ JiYu Trainer æ˜¯æœ€æ–°ç‰ˆæœ¬", L"æ‚¨çš„ JiYu Trainer æ˜¯æœ€æ–°çš„ç‰ˆæœ¬ï¼æ—¶å¸¸æ›´æ–°æ˜¯ä¸ªå¥½ä¹ æƒ¯ï¼Œå¯ä»¥ç»™ä½ å¸¦æ¥æ›´å¥½çš„è½¯ä»¶ä½¿ç”¨ä½“éªŒ");
 				else if (updateStatus == UPDATE_STATUS_HAS_UPDATE) GetUpdateInfo();
-				else if (updateStatus == UPDATE_STATUS_COULD_NOT_CONNECT) ShowUpdateMessage(L"¸üĞÂÊ§°Ü",  L"¼ì²é¸üĞÂÊ§°Ü£¬Çë¼ì²éÄúµÄÍøÂçÁ¬½Ó£¿");
-				else if (updateStatus == UPDATE_STATUS_NOT_SUPPORT) ShowUpdateMessage(L"¸üĞÂ·şÎñÆ÷·µ»ØÁË´íÎóµÄ½á¹û", L"(¡Ño¡Ñ)£¿Ôã¸â£¬¸üĞÂ·şÎñÆ÷³öÁËÒ»µã¹ÊÕÏ£¬ÇëÄãÉÔºóÔÙÊÔ");
+				else if (updateStatus == UPDATE_STATUS_COULD_NOT_CONNECT) ShowUpdateMessage(L"æ›´æ–°å¤±è´¥",  L"æ£€æŸ¥æ›´æ–°å¤±è´¥ï¼Œè¯·æ£€æŸ¥æ‚¨çš„ç½‘ç»œè¿æ¥ï¼Ÿ");
+				else if (updateStatus == UPDATE_STATUS_NOT_SUPPORT) ShowUpdateMessage(L"æ›´æ–°æœåŠ¡å™¨è¿”å›äº†é”™è¯¯çš„ç»“æœ", L"(âŠ™oâŠ™)ï¼Ÿç³Ÿç³•ï¼Œæ›´æ–°æœåŠ¡å™¨å‡ºäº†ä¸€ç‚¹æ•…éšœï¼Œè¯·ä½ ç¨åå†è¯•");
 			}
-			else ShowFastTip(L"¼ì²é¸üĞÂÊ§°Ü£¬Çë¼ì²éÄúµÄÍøÂçÁ¬½Ó£¿");
+			else ShowFastTip(L"æ£€æŸ¥æ›´æ–°å¤±è´¥ï¼Œè¯·æ£€æŸ¥æ‚¨çš„ç½‘ç»œè¿æ¥ï¼Ÿ");
 		}
 		else if (ele.get_attribute("id") == L"link_runcmd") {
 			sciter::value cmdsx(input_cmd.get_value());
@@ -605,31 +605,31 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			Close();
 		}
 		else if (ele.get_attribute("id") == L"link_uninstall") {
-			if (MessageBox(_hWnd, L"ÄãÊÇ·ñÕæµÄÒªĞ¶ÔØ±¾Èí¼ş£¿\nĞ¶ÔØ»áÉ¾³ı±¾Èí¼şÏà¹Ø°²×°ÎÄ¼ş£¬µ«²»»áÉ¾³ıÔ´°²×°°ü£»²¢ÇÒĞ¶ÔØ¹ı³ÌÖĞ»áÔİÊ±½áÊø¼«ÓòÖ÷½ø³Ì£¬ÉÔºóÄúĞèÒªÊÖ¶¯Æô¶¯¼«Óò¡£", L"JiYuTrainer - ¾¯¸æ", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
+			if (MessageBox(_hWnd, L"ä½ æ˜¯å¦çœŸçš„è¦å¸è½½æœ¬è½¯ä»¶ï¼Ÿ\nå¸è½½ä¼šåˆ é™¤æœ¬è½¯ä»¶ç›¸å…³å®‰è£…æ–‡ä»¶ï¼Œä½†ä¸ä¼šåˆ é™¤æºå®‰è£…åŒ…ï¼›å¹¶ä¸”å¸è½½è¿‡ç¨‹ä¸­ä¼šæš‚æ—¶ç»“æŸæåŸŸä¸»è¿›ç¨‹ï¼Œç¨åæ‚¨éœ€è¦æ‰‹åŠ¨å¯åŠ¨æåŸŸã€‚", L"JiYuTrainer - è­¦å‘Š", MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
 				currentApp->UnInstall();
 		}
 		else if (ele.get_attribute("id") == L"link_read_jiyu_password" || ele.get_attribute("id") == L"link_read_jiyu_password2") { OnRunCmd(L"jypasswd"); CloseCmdsTip(); }
 		else if (ele.get_attribute("id") == L"link_unload_netfilter") { OnRunCmd(L"unload_netfilter"); CloseCmdsTip(); }
 		else if (ele.get_attribute("id") == L"link_hide") { OnRunCmd(L"hide"); }
 		else if (ele.get_attribute("id") == L"link_shutdown") {
-			if (MessageBox(_hWnd, L"ÄãÊÇ·ñÕæµÄÒª¹Ø±ÕµçÄÔ£¿", L"JiYuTrainer - ¾¯¸æ", MB_YESNO | MB_ICONEXCLAMATION) == IDYES) 
+			if (MessageBox(_hWnd, L"ä½ æ˜¯å¦çœŸçš„è¦å…³é—­ç”µè„‘ï¼Ÿ", L"JiYuTrainer - è­¦å‘Š", MB_YESNO | MB_ICONEXCLAMATION) == IDYES) 
 				OnRunCmd(L"sss");
 		}
 		else if (ele.get_attribute("id") == L"link_reboot") {
-			if (MessageBox(_hWnd, L"ÄãÊÇ·ñÕæµÄÒªÖØÆôµçÄÔ£¿", L"JiYuTrainer - ¾¯¸æ", MB_YESNO | MB_ICONEXCLAMATION) == IDYES) 
+			if (MessageBox(_hWnd, L"ä½ æ˜¯å¦çœŸçš„è¦é‡å¯ç”µè„‘ï¼Ÿ", L"JiYuTrainer - è­¦å‘Š", MB_YESNO | MB_ICONEXCLAMATION) == IDYES) 
 				OnRunCmd(L"ssr");
 		}
 		else if (ele.get_attribute("id") == L"link_save_guard_setting") {
 			SaveSettings();
-			ShowFastTip(L"<h4>ÉèÖÃ±£´æ³É¹¦£¡</h4>");
+			ShowFastTip(L"<h4>è®¾ç½®ä¿å­˜æˆåŠŸï¼</h4>");
 		}
 		else if (ele.get_attribute("id") == L"link_guard_setto_default") {
 			ResetSettings();
-			ShowFastTip(L"<h4>ÒÑ»Ö¸´Ä¬ÈÏÉèÖÃ</h4>");
+			ShowFastTip(L"<h4>å·²æ¢å¤é»˜è®¤è®¾ç½®</h4>");
 		}
 		else if (ele.get_attribute("id") == L"link_choose_fake_screen") {
 			TCHAR strFilename[MAX_PATH] = { 0 };
-			if (SysHlp::ChooseFileSingal(_hWnd, NULL, L"ÇëÑ¡ÔñÓÃÓÚÌæ»»ÆÁÄ»½ØÍ¼µÄÍ¼Æ¬", L"Í¼Æ¬ÎÄ¼ş(*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0ËùÓĞÎÄ¼ş(*.*)\0*.*\0\0\0",
+			if (SysHlp::ChooseFileSingal(_hWnd, NULL, L"è¯·é€‰æ‹©ç”¨äºæ›¿æ¢å±å¹•æˆªå›¾çš„å›¾ç‰‡", L"å›¾ç‰‡æ–‡ä»¶(*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0æ‰€æœ‰æ–‡ä»¶(*.*)\0*.*\0\0\0",
 				strFilename, NULL, strFilename, MAX_PATH)) {
 				setFakeScreenImage = strFilename;
 				setFakeScreenEnabled = true;
@@ -651,10 +651,10 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 		else if (ele.get_attribute("id") == L"link_more_settings") ShowMoreSettings(_hWnd);
 		else if (ele.get_attribute("id") == L"link_locate_jiyu_position") {
 			TCHAR strFilename[MAX_PATH] = { 0 };
-			if (SysHlp::ChooseFileSingal(_hWnd, NULL, L"ÇëÑ¡Ôñ¼«ÓòÖ÷½ø³Ì StudentMain.exe µÄÎ»ÖÃ", L"StudentMain.exe\0*.exe\0ËùÓĞÎÄ¼ş(*.*)\0*.*\0\0\0",
+			if (SysHlp::ChooseFileSingal(_hWnd, NULL, L"è¯·é€‰æ‹©æåŸŸä¸»è¿›ç¨‹ StudentMain.exe çš„ä½ç½®", L"StudentMain.exe\0*.exe\0æ‰€æœ‰æ–‡ä»¶(*.*)\0*.*\0\0\0",
 				strFilename, NULL, strFilename, MAX_PATH)) {		
-				if (currentWorker->AppointStudentMainLocation(strFilename)) ShowFastTip(L"ÒÑ¸ü¸Ä¼«ÓòÖ÷½ø³ÌÎ»ÖÃ");
-				else MessageBox(hWndMain, L"ÄúÑ¡ÔñµÄÖ÷½ø³ÌÎ»ÖÃÎŞĞ§¡£", L"JiYuTrainer - ÌáÊ¾", MB_ICONEXCLAMATION);
+				if (currentWorker->AppointStudentMainLocation(strFilename)) ShowFastTip(L"å·²æ›´æ”¹æåŸŸä¸»è¿›ç¨‹ä½ç½®");
+				else MessageBox(hWndMain, L"æ‚¨é€‰æ‹©çš„ä¸»è¿›ç¨‹ä½ç½®æ— æ•ˆã€‚", L"JiYuTrainer - æç¤º", MB_ICONEXCLAMATION);
 			}
 		}
 		else {
@@ -669,12 +669,12 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			if (currentWorker->Running()) {
 				ele.set_value(sciter::value(false));
 				currentWorker->Stop();
-				currentLogger->LogInfo(L"¿ØÖÆÆ÷ÒÑÍ£Ö¹");
+				currentLogger->LogInfo(L"æ§åˆ¶å™¨å·²åœæ­¢");
 			}
 			else {
 				currentWorker->Start();
 				ele.set_value(sciter::value(true));
-				currentLogger->LogInfo(L"¿ØÖÆÆ÷ÕıÔÚÔËĞĞ");
+				currentLogger->LogInfo(L"æ§åˆ¶å™¨æ­£åœ¨è¿è¡Œ");
 			}
 		}
 	}
@@ -700,12 +700,12 @@ void MainWindow::OnUpdateStudentMainInfo(bool running, LPCWSTR fullPath, DWORD p
 
 	if (StringHlp::StrEmeptyW(fullPath)) {
 		link_read_jiyu_password2.set_attribute("style", L"display: none;");
-		status_jiyu_path.set_text(L"Î´ÕÒµ½¼«Óòµç×Ó½ÌÊÒ");
+		status_jiyu_path.set_text(L"æœªæ‰¾åˆ°æåŸŸç”µå­æ•™å®¤");
 	}
 	else {
 		link_read_jiyu_password2.set_attribute("style", L"");
 		std::wstring s1(fullPath);
-		s1 += L"<br/><small>µã»÷ÔËĞĞ¼«Óòµç×Ó½ÌÊÒ</small>";
+		s1 += L"<br/><small>ç‚¹å‡»è¿è¡ŒæåŸŸç”µå­æ•™å®¤</small>";
 		LPCSTR textMore2 = StringHlp::UnicodeToUtf8(s1.c_str());
 		status_jiyu_path.set_html((UCHAR*)textMore2, strlen(textMore2));
 		FreeStringPtr(textMore2);
@@ -740,21 +740,21 @@ void MainWindow::OnUpdateState(TrainerStatus status, LPCWSTR textMain, LPCWSTR t
 	
 	if (protectStat == 0) {
 		btn_protect_stat.set_attribute("class", L"btn-footers protect-stat no-danger");
-		status_protect.set_text(L"ÄúÎ´ÊÜµ½¼«Óòµç×Ó½ÌÊÒµÄ¿ØÖÆ");
+		status_protect.set_text(L"æ‚¨æœªå—åˆ°æåŸŸç”µå­æ•™å®¤çš„æ§åˆ¶");
 	}
 	else if (protectStat == 1) {
 		btn_protect_stat.set_attribute("class", L"btn-footers protect-stat not-protected");
-		status_protect.set_text(L"³öÏÖ´íÎó£¬ÎŞ·¨±£»¤ÄúÃâÊÜ¼«Óòµç×Ó½ÌÊÒµÄ¿ØÖÆ");
+		status_protect.set_text(L"å‡ºç°é”™è¯¯ï¼Œæ— æ³•ä¿æŠ¤æ‚¨å…å—æåŸŸç”µå­æ•™å®¤çš„æ§åˆ¶");
 	}
 	else if (protectStat == 2) {
 		btn_protect_stat.set_attribute("class", L"btn-footers protect-stat protected");
-		status_protect.set_text(L"ÒÑ±£»¤ÄúÃâÊÜ¼«Óòµç×Ó½ÌÊÒµÄ¿ØÖÆ");
+		status_protect.set_text(L"å·²ä¿æŠ¤æ‚¨å…å—æåŸŸç”µå­æ•™å®¤çš„æ§åˆ¶");
 	}
 }
 void MainWindow::OnResolveBlackScreenWindow()
 {
 	if (!domComplete) return;
-	ShowFastTip(L"<h5>ÒÑ¹Ø±Õ¼«ÓòµÄºÚÆÁ´°¿Ú£¬Äú¿ÉÒÔ¼ÌĞøÄúµÄ¹¤×÷ÁË£¡</h5>");
+	ShowFastTip(L"<h5>å·²å…³é—­æåŸŸçš„é»‘å±çª—å£ï¼Œæ‚¨å¯ä»¥ç»§ç»­æ‚¨çš„å·¥ä½œäº†ï¼</h5>");
 }
 void MainWindow::OnBeforeSendStartConf()
 {
@@ -847,7 +847,7 @@ void MainWindow::LoadSettings()
 	setCkInterval = settings->GetSettingInt(L"CKInterval", 3100);
 	if (setCkInterval < 1000 || setCkInterval > 10000) setCkInterval = 3000;
 
-	// »­ÃæÌæ»» / ¼üÅÌËøÀ¹½Ø / ¹ã²¥´°¿Ú»¯±ÈÀı
+	// ç”»é¢æ›¿æ¢ / é”®ç›˜é”æ‹¦æˆª / å¹¿æ’­çª—å£åŒ–æ¯”ä¾‹
 	setFakeScreenEnabled = settings->GetSettingBool(L"FakeScreenEnabled", false);
 	std::wstring fakeImage = settings->GetSettingStr(L"FakeScreenImage", L"", 512);
 	setFakeScreenImage = fakeImage.c_str();
@@ -901,7 +901,7 @@ void MainWindow::SaveSettings()
 	setFakeScreenEnabled = check_fake_screen.get_value().get(false);
 	if (setFakeScreenEnabled && !FakeScreenImageUsable()) {
 		setFakeScreenEnabled = false;
-		ShowFastTip(L"<h4>ÇëÏÈÑ¡Ôñ¿ÉÓÃµÄÌæ»»Í¼Æ¬</h4>");
+		ShowFastTip(L"<h4>è¯·å…ˆé€‰æ‹©å¯ç”¨çš„æ›¿æ¢å›¾ç‰‡</h4>");
 	}
 	settings->SetSettingBool(L"BlockKeyboardLock", setBlockKeyboardLock);
 	settings->SetSettingBool(L"FakeScreenEnabled", setFakeScreenEnabled);
@@ -952,25 +952,25 @@ void MainWindow::UpdateFakeScreenUi()
 	text_fakescreen_path.set_text(setFakeScreenImage.c_str());
 	link_clear_fake_screen.set_attribute("style", setFakeScreenImage.empty() ? L"display: none;" : L"");
 	if (setFakeScreenEnabled && !FakeScreenImageUsable())
-		text_fakescreen_status.set_text(L"Í¼Æ¬²»´æÔÚ»ò²»¿É¶ÁÈ¡£¬ÇëÖØĞÂÑ¡Ôñ");
+		text_fakescreen_status.set_text(L"å›¾ç‰‡ä¸å­˜åœ¨æˆ–ä¸å¯è¯»å–ï¼Œè¯·é‡æ–°é€‰æ‹©");
 	else if (setFakeScreenEnabled)
-		text_fakescreen_status.set_text(L"±£´æºóÉúĞ§£º½ÌÊ¦½«¿´µ½ÕâÕÅÍ¼Æ¬");
+		text_fakescreen_status.set_text(L"ä¿å­˜åç”Ÿæ•ˆï¼šæ•™å¸ˆå°†çœ‹åˆ°è¿™å¼ å›¾ç‰‡");
 	else if (!setFakeScreenImage.empty())
-		text_fakescreen_status.set_text(L"ÒÑÑ¡ÔñÍ¼Æ¬£¬¹´Ñ¡¡¸Ìæ»»ÆÁÄ»»­Ãæ¡¹²¢±£´æºóÉúĞ§");
+		text_fakescreen_status.set_text(L"å·²é€‰æ‹©å›¾ç‰‡ï¼Œå‹¾é€‰ã€Œæ›¿æ¢å±å¹•ç”»é¢ã€å¹¶ä¿å­˜åç”Ÿæ•ˆ");
 	else
-		text_fakescreen_status.set_text(L"Î´Ñ¡ÔñÌæ»»Í¼Æ¬");
+		text_fakescreen_status.set_text(L"æœªé€‰æ‹©æ›¿æ¢å›¾ç‰‡");
 }
 void MainWindow::UpdateWindowedSizeUi()
 {
 	WCHAR buf[64];
-	swprintf_s(buf, L"¹ã²¥´°¿Ú£º%d%%", setWindowedPercent);
+	swprintf_s(buf, L"å¹¿æ’­çª—å£ï¼š%d%%", setWindowedPercent);
 	link_windowed_size.set_text(buf);
 }
 
 // ---------------------------------------------------------------------------
-// ÏµÍ³ĞŞ¸´£¨ÒÆÖ²×Ô Dzjs Trainer µÄ Repair Ä£¿é£¬¸ÄÎªÀÏ Sciter UI ³ÊÏÖ£©
-// »ú·¿Èí¼şËøÏµÍ³Èë¿ÚÓÃµÄÊÇÍ¬Ò»Åú²ßÂÔ¼ü£¬ĞŞ¸´·½Ê½Í³Ò»ÊÇ¡¸°ÑÄÇ¸öÖµÉ¾µô¡¹£»
-// ÎÄ¼şÀ©Õ¹Ãû/Òş²ØÎÄ¼şÊôÓÚ×ÊÔ´¹ÜÀíÆ÷ÊÓÍ¼Ñ¡Ïî£¬ĞèÒªÏÔÊ½Ğ´»Ø 0/1¡£
+// ç³»ç»Ÿä¿®å¤ï¼ˆç§»æ¤è‡ª Dzjs Trainer çš„ Repair æ¨¡å—ï¼Œæ”¹ä¸ºè€ Sciter UI å‘ˆç°ï¼‰
+// æœºæˆ¿è½¯ä»¶é”ç³»ç»Ÿå…¥å£ç”¨çš„æ˜¯åŒä¸€æ‰¹ç­–ç•¥é”®ï¼Œä¿®å¤æ–¹å¼ç»Ÿä¸€æ˜¯ã€ŒæŠŠé‚£ä¸ªå€¼åˆ æ‰ã€ï¼›
+// æ–‡ä»¶æ‰©å±•å/éšè—æ–‡ä»¶å±äºèµ„æºç®¡ç†å™¨è§†å›¾é€‰é¡¹ï¼Œéœ€è¦æ˜¾å¼å†™å› 0/1ã€‚
 // ---------------------------------------------------------------------------
 static const wchar_t kSysPolicyKey[] = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System";
 static const wchar_t kExplorerPolicyKey[] = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer";
@@ -993,64 +993,64 @@ struct RepairEntry {
 	RepairOp ops[8];
 };
 static const RepairEntry kRepairEntries[] = {
-	{ L"ÈÎÎñ¹ÜÀíÆ÷", L"´ò¿ª¾ÍÌáÊ¾¡¸ÒÑ±»¹ÜÀíÔ±½ûÓÃ¡¹¡£",
+	{ L"ä»»åŠ¡ç®¡ç†å™¨", L"æ‰“å¼€å°±æç¤ºã€Œå·²è¢«ç®¡ç†å‘˜ç¦ç”¨ã€ã€‚",
 		{ { HKEY_CURRENT_USER, kSysPolicyKey, L"DisableTaskMgr", 0, true },
 		  { HKEY_LOCAL_MACHINE, kSysPolicyKey, L"DisableTaskMgr", 0, true } } },
-	{ L"×¢²á±í±à¼­Æ÷", L"regedit Ò»ÉÁ¾Í¹Ø£¬»òÕßÖ±½Ó±¨½ûÓÃ¡£",
+	{ L"æ³¨å†Œè¡¨ç¼–è¾‘å™¨", L"regedit ä¸€é—ªå°±å…³ï¼Œæˆ–è€…ç›´æ¥æŠ¥ç¦ç”¨ã€‚",
 		{ { HKEY_CURRENT_USER, kSysPolicyKey, L"DisableRegistryTools", 0, true },
 		  { HKEY_LOCAL_MACHINE, kSysPolicyKey, L"DisableRegistryTools", 0, true } } },
-	{ L"ÃüÁîÌáÊ¾·û", L"cmd ¸Õ¿ª¾ÍÏûÊ§£¬Åú´¦ÀíÅÜ²»ÆğÀ´¡£",
+	{ L"å‘½ä»¤æç¤ºç¬¦", L"cmd åˆšå¼€å°±æ¶ˆå¤±ï¼Œæ‰¹å¤„ç†è·‘ä¸èµ·æ¥ã€‚",
 		{ { HKEY_CURRENT_USER, kCmdPolicyKey, L"DisableCMD", 0, true },
 		  { HKEY_LOCAL_MACHINE, kCmdPolicyKey, L"DisableCMD", 0, true } } },
-	{ L"¡¸ÔËĞĞ¡¹¶Ô»°¿ò", L"Win+R µ¯¡¸²Ù×÷ÓÉÓÚÏŞÖÆ±»È¡Ïû¡¹¡£",
+	{ L"ã€Œè¿è¡Œã€å¯¹è¯æ¡†", L"Win+R å¼¹ã€Œæ“ä½œç”±äºé™åˆ¶è¢«å–æ¶ˆã€ã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoRun", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoRun", 0, true } } },
-	{ L"¿ØÖÆÃæ°å", L"control ºÍÏµÍ³ÉèÖÃÀïµÄÈë¿Ú¶¼´ò²»¿ª¡£",
+	{ L"æ§åˆ¶é¢æ¿", L"control å’Œç³»ç»Ÿè®¾ç½®é‡Œçš„å…¥å£éƒ½æ‰“ä¸å¼€ã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoControlPanel", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoControlPanel", 0, true } } },
-	{ L"ÎÄ¼ş¼ĞÑ¡Ïî", L"¡¸²é¿´ ¡ú Ñ¡Ïî¡¹ÕûÏîÏûÊ§¡£",
+	{ L"æ–‡ä»¶å¤¹é€‰é¡¹", L"ã€ŒæŸ¥çœ‹ â†’ é€‰é¡¹ã€æ•´é¡¹æ¶ˆå¤±ã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoFolderOptions", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoFolderOptions", 0, true },
 		  { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoSetFolders", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoSetFolders", 0, true },
 		  { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoFileMenu", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoFileMenu", 0, true } } },
-	{ L"Çı¶¯Æ÷ÅÌ·û", L"Ö»ÓĞ C ÅÌ£¬ÆäËüÅÌ²»¼û»òÕß´ò²»¿ª¡£",
+	{ L"é©±åŠ¨å™¨ç›˜ç¬¦", L"åªæœ‰ C ç›˜ï¼Œå…¶å®ƒç›˜ä¸è§æˆ–è€…æ‰“ä¸å¼€ã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoDrives", 0, true },
 		  { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoViewOnDrive", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoDrives", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoViewOnDrive", 0, true } } },
-	{ L"×ÀÃæÓÒ¼ü²Ëµ¥", L"ÓÒ¼ü×ÀÃæÖ»Ê£¡¸Ë¢ĞÂ¡¹£¬ĞÂ½¨¶¼Ã»ÓĞ¡£",
+	{ L"æ¡Œé¢å³é”®èœå•", L"å³é”®æ¡Œé¢åªå‰©ã€Œåˆ·æ–°ã€ï¼Œæ–°å»ºéƒ½æ²¡æœ‰ã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoViewContextMenu", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoViewContextMenu", 0, true } } },
-	{ L"×ÀÃæÍ¼±ê", L"×ÀÃæÒ»Æ¬¿Õ°×£¬Ö»Ê£ÈÎÎñÀ¸ºÍÇ½Ö½¡£",
+	{ L"æ¡Œé¢å›¾æ ‡", L"æ¡Œé¢ä¸€ç‰‡ç©ºç™½ï¼Œåªå‰©ä»»åŠ¡æ å’Œå¢™çº¸ã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoDesktop", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoDesktop", 0, true } } },
-	{ L"ÎÄ¼şÀ©Õ¹Ãû", L"ËùÓĞÎÄ¼ş¶¼²»ÏÔÊ¾ºó×º£¬·Ö²»ÇåÀàĞÍ¡£",
+	{ L"æ–‡ä»¶æ‰©å±•å", L"æ‰€æœ‰æ–‡ä»¶éƒ½ä¸æ˜¾ç¤ºåç¼€ï¼Œåˆ†ä¸æ¸…ç±»å‹ã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerAdvancedKey, L"HideFileExt", 0, false } } },
-	{ L"Òş²ØÎÄ¼ş", L"Òş²ØÎÄ¼şºÍÏµÍ³ÎÄ¼ş¶¼¿´²»¼û¡£",
+	{ L"éšè—æ–‡ä»¶", L"éšè—æ–‡ä»¶å’Œç³»ç»Ÿæ–‡ä»¶éƒ½çœ‹ä¸è§ã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoHidden", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoHidden", 0, true },
 		  { HKEY_CURRENT_USER, kExplorerAdvancedKey, L"Hidden", 1, false },
 		  { HKEY_CURRENT_USER, kExplorerAdvancedKey, L"ShowSuperHidden", 1, false } } },
-	{ L"ÏÔÊ¾ÉèÖÃ", L"ÓÒ¼üÀïµÄ¡¸ÏÔÊ¾ÉèÖÃ¡¹ºÍ¿ØÖÆÃæ°åµÄÏÔÊ¾Ïî±»ÄÃµô¡£",
+	{ L"æ˜¾ç¤ºè®¾ç½®", L"å³é”®é‡Œçš„ã€Œæ˜¾ç¤ºè®¾ç½®ã€å’Œæ§åˆ¶é¢æ¿çš„æ˜¾ç¤ºé¡¹è¢«æ‹¿æ‰ã€‚",
 		{ { HKEY_CURRENT_USER, kSysPolicyKey, L"NoDispCPL", 0, true },
 		  { HKEY_LOCAL_MACHINE, kSysPolicyKey, L"NoDispCPL", 0, true } } },
-	{ L"¹Ø»úÓë×¢Ïú", L"¹Ø»ú¡¢ÖØÆô¡¢×¢Ïú¶¼ÕÒ²»µ½£¬Ö»ÄÜ³¤°´µçÔ´¡£",
+	{ L"å…³æœºä¸æ³¨é”€", L"å…³æœºã€é‡å¯ã€æ³¨é”€éƒ½æ‰¾ä¸åˆ°ï¼Œåªèƒ½é•¿æŒ‰ç”µæºã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoClose", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoClose", 0, true } } },
-	{ L"Win ¼ü", L"Win ¼üºÍ Win+R¡¢Win+E È«¶¼Ã»·´Ó¦¡£",
+	{ L"Win é”®", L"Win é”®å’Œ Win+Rã€Win+E å…¨éƒ½æ²¡ååº”ã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoWinKeys", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoWinKeys", 0, true } } },
-	{ L"ÈÎÎñÀ¸ÓÒ¼ü", L"ÓÒ¼üÈÎÎñÀ¸ÊÇ¿ÕµÄ£¬´ÓÕâÀï½øÈÎÎñ¹ÜÀíÆ÷Ò²²»ĞĞ¡£",
+	{ L"ä»»åŠ¡æ å³é”®", L"å³é”®ä»»åŠ¡æ æ˜¯ç©ºçš„ï¼Œä»è¿™é‡Œè¿›ä»»åŠ¡ç®¡ç†å™¨ä¹Ÿä¸è¡Œã€‚",
 		{ { HKEY_CURRENT_USER, kExplorerPolicyKey, L"NoTrayContextMenu", 0, true },
 		  { HKEY_LOCAL_MACHINE, kExplorerPolicyKey, L"NoTrayContextMenu", 0, true } } },
-	{ L"Ìí¼Ó»òÉ¾³ı³ÌĞò", L"¿ØÖÆÃæ°åÀïĞ¶ÔØ³ÌĞòµÄÈë¿Ú²»¼ûÁË¡£",
+	{ L"æ·»åŠ æˆ–åˆ é™¤ç¨‹åº", L"æ§åˆ¶é¢æ¿é‡Œå¸è½½ç¨‹åºçš„å…¥å£ä¸è§äº†ã€‚",
 		{ { HKEY_CURRENT_USER, kUninstallPolicyKey, L"NoAddRemovePrograms", 0, true },
 		  { HKEY_LOCAL_MACHINE, kUninstallPolicyKey, L"NoAddRemovePrograms", 0, true } } },
-	{ L"U ÅÌĞ´±£»¤", L"U ÅÌÄÜ¶Á²»ÄÜĞ´£¬ÍùÀï¿½¶«Î÷¾Í±¨´í¡£",
+	{ L"U ç›˜å†™ä¿æŠ¤", L"U ç›˜èƒ½è¯»ä¸èƒ½å†™ï¼Œå¾€é‡Œæ‹·ä¸œè¥¿å°±æŠ¥é”™ã€‚",
 		{ { HKEY_LOCAL_MACHINE, kStoragePolicyKey, L"WriteProtect", 0, false } } },
-	{ L"³ÌĞò±»½Ù³Ö", L"ÈÎÎñ¹ÜÀíÆ÷¡¢regedit¡¢cmd µã¿ªÃ»·´Ó¦»òµ¯³ö±ğµÄ³ÌĞò¡£",
+	{ L"ç¨‹åºè¢«åŠ«æŒ", L"ä»»åŠ¡ç®¡ç†å™¨ã€regeditã€cmd ç‚¹å¼€æ²¡ååº”æˆ–å¼¹å‡ºåˆ«çš„ç¨‹åºã€‚",
 		{ { HKEY_LOCAL_MACHINE, JT_IFEO_KEY(L"taskmgr.exe"), L"Debugger", 0, true },
 		  { HKEY_LOCAL_MACHINE, JT_IFEO_KEY(L"regedit.exe"), L"Debugger", 0, true },
 		  { HKEY_LOCAL_MACHINE, JT_IFEO_KEY(L"cmd.exe"), L"Debugger", 0, true },
@@ -1065,18 +1065,18 @@ struct RepairTool {
 	const wchar_t* command;
 };
 static const RepairTool kRepairTools[] = {
-	{ L"¿ØÖÆÃæ°å", L"control.exe" },
-	{ L"ÈÎÎñ¹ÜÀíÆ÷", L"taskmgr.exe" },
-	{ L"Éè±¸¹ÜÀíÆ÷", L"devmgmt.msc" },
-	{ L"·şÎñ", L"services.msc" },
-	{ L"ÊÂ¼ş²é¿´Æ÷", L"eventvwr.msc" },
-	{ L"×¢²á±í", L"regedit.exe" },
-	{ L"×é²ßÂÔ", L"gpedit.msc" },
-	{ L"·À»ğÇ½", L"wf.msc" },
-	{ L"ÏµÍ³ĞÅÏ¢", L"msinfo32.exe" },
-	{ L"´ÅÅÌ¹ÜÀí", L"diskmgmt.msc" },
-	{ L"ÃüÁîÌáÊ¾·û", L"cmd.exe" },
-	{ L"³ÌĞòºÍ¹¦ÄÜ", L"appwiz.cpl" },
+	{ L"æ§åˆ¶é¢æ¿", L"control.exe" },
+	{ L"ä»»åŠ¡ç®¡ç†å™¨", L"taskmgr.exe" },
+	{ L"è®¾å¤‡ç®¡ç†å™¨", L"devmgmt.msc" },
+	{ L"æœåŠ¡", L"services.msc" },
+	{ L"äº‹ä»¶æŸ¥çœ‹å™¨", L"eventvwr.msc" },
+	{ L"æ³¨å†Œè¡¨", L"regedit.exe" },
+	{ L"ç»„ç­–ç•¥", L"gpedit.msc" },
+	{ L"é˜²ç«å¢™", L"wf.msc" },
+	{ L"ç³»ç»Ÿä¿¡æ¯", L"msinfo32.exe" },
+	{ L"ç£ç›˜ç®¡ç†", L"diskmgmt.msc" },
+	{ L"å‘½ä»¤æç¤ºç¬¦", L"cmd.exe" },
+	{ L"ç¨‹åºå’ŒåŠŸèƒ½", L"appwiz.cpl" },
 };
 static const int kRepairToolCount = (int)(sizeof(kRepairTools) / sizeof(kRepairTools[0]));
 
@@ -1086,7 +1086,7 @@ static void NotifyPolicyChanged()
 		reinterpret_cast<LPARAM>(L"Policy"), SMTO_ABORTIFHUNG, 600, nullptr);
 }
 
-// 0 = ±¾À´¾ÍÃ»Ëø£¬1 = ÒÑ·Å¿ª£¬2 = Ğ´²»½øÈ¥£¨¶à°ëÊÇÃ»ÓĞ¹ÜÀíÔ±È¨ÏŞ£©¡£
+// 0 = æœ¬æ¥å°±æ²¡é”ï¼Œ1 = å·²æ”¾å¼€ï¼Œ2 = å†™ä¸è¿›å»ï¼ˆå¤šåŠæ˜¯æ²¡æœ‰ç®¡ç†å‘˜æƒé™ï¼‰ã€‚
 static int ApplyRepairEntry(int index, std::wstring* detail)
 {
 	if (index < 0 || index >= kRepairEntryCount) return 0;
@@ -1098,7 +1098,7 @@ static int ApplyRepairEntry(int index, std::wstring* detail)
 		const RepairOp& op = entry.ops[i];
 		if (op.key == nullptr || op.name == nullptr) continue;
 		HKEY handle = nullptr;
-		// Ö÷³ÌĞòÊÇ 32 Î»£ºHKLM\SOFTWARE »á±»ÖØ¶¨Ïòµ½ WOW6432Node£¬²ßÂÔÖµÔÚ 64 Î»ÊÓÍ¼Àï¡£
+		// ä¸»ç¨‹åºæ˜¯ 32 ä½ï¼šHKLM\SOFTWARE ä¼šè¢«é‡å®šå‘åˆ° WOW6432Nodeï¼Œç­–ç•¥å€¼åœ¨ 64 ä½è§†å›¾é‡Œã€‚
 		REGSAM access = KEY_QUERY_VALUE | KEY_SET_VALUE;
 		if (op.root == HKEY_LOCAL_MACHINE) access |= KEY_WOW64_64KEY;
 		if (RegOpenKeyExW(op.root, op.key, 0, access, &handle) != ERROR_SUCCESS)
@@ -1124,16 +1124,16 @@ static int ApplyRepairEntry(int index, std::wstring* detail)
 		else lastError = static_cast<DWORD>(status);
 	}
 	if (locked == 0) {
-		if (detail) *detail = L" ¡ª¡ª ±¾À´¾ÍÃ»±»Ëø";
+		if (detail) *detail = L" â€”â€” æœ¬æ¥å°±æ²¡è¢«é”";
 		return 0;
 	}
 	if (changed == 0) {
 		if (detail) *detail = lastError == ERROR_ACCESS_DENIED
-			? L" ¡ª¡ª Ã»ÓĞÈ¨ÏŞ£¬ÇëÓÃ¹ÜÀíÔ±Éí·İÔËĞĞ"
-			: L" ¡ª¡ª Ğ´ÈëÊ§°Ü";
+			? L" â€”â€” æ²¡æœ‰æƒé™ï¼Œè¯·ç”¨ç®¡ç†å‘˜èº«ä»½è¿è¡Œ"
+			: L" â€”â€” å†™å…¥å¤±è´¥";
 		return 2;
 	}
-	if (detail) *detail = L" ¡ª¡ª ÒÑ·Å¿ª";
+	if (detail) *detail = L" â€”â€” å·²æ”¾å¼€";
 	return 1;
 }
 
@@ -1147,9 +1147,9 @@ void MainWindow::ShowRepairPanel()
 		html += kRepairEntries[i].detail;
 		html += L"</span></div><a href=\"#\" id=\"repair_item_";
 		html += std::to_wstring(i);
-		html += L"\" class=\"btn-common repair-btn\">ĞŞ¸´</a></div>";
+		html += L"\" class=\"btn-common repair-btn\">ä¿®å¤</a></div>";
 	}
-	html += L"<div class=\"repair-tools\"><b>ÏµÍ³¹¤¾ß</b><br/>";
+	html += L"<div class=\"repair-tools\"><b>ç³»ç»Ÿå·¥å…·</b><br/>";
 	for (int i = 0; i < kRepairToolCount; ++i) {
 		if (i) html += L"&nbsp;";
 		html += L"<a href=\"#\" id=\"repair_tool_";
@@ -1170,10 +1170,10 @@ void MainWindow::RunRepairOne(int index)
 	if (index < 0 || index >= kRepairEntryCount) return;
 	std::wstring detail;
 	const int result = ApplyRepairEntry(index, &detail);
-	std::wstring text = std::wstring(L"¡¸") + kRepairEntries[index].title + L"¡¹" + detail;
+	std::wstring text = std::wstring(L"ã€Œ") + kRepairEntries[index].title + L"ã€" + detail;
 	if (currentLogger) {
-		if (result == 1) currentLogger->LogInfo(L"ÏµÍ³ĞŞ¸´£º%s ÒÑ·Å¿ª", kRepairEntries[index].title);
-		else if (result == 2) currentLogger->LogWarn(L"ÏµÍ³ĞŞ¸´£º%s Ğ´ÈëÊ§°Ü", kRepairEntries[index].title);
+		if (result == 1) currentLogger->LogInfo(L"ç³»ç»Ÿä¿®å¤ï¼š%s å·²æ”¾å¼€", kRepairEntries[index].title);
+		else if (result == 2) currentLogger->LogWarn(L"ç³»ç»Ÿä¿®å¤ï¼š%s å†™å…¥å¤±è´¥", kRepairEntries[index].title);
 	}
 	NotifyPolicyChanged();
 	repair_status.set_text(text.c_str());
@@ -1189,9 +1189,9 @@ void MainWindow::RunRepairAll()
 		else ++failedCount;
 	}
 	wchar_t text[192] = {};
-	if (failedCount == 0) swprintf_s(text, L"ÒÑ·Å¿ª %d Ïî£¬%d Ïî±¾À´¾ÍÊÇÕı³£µÄ", fixedCount, cleanCount);
-	else swprintf_s(text, L"ÒÑ·Å¿ª %d Ïî£¬%d ÏîÃ»¸Ä¶¯£¨ĞèÒª¹ÜÀíÔ±È¨ÏŞ£©", fixedCount, failedCount);
-	if (currentLogger) currentLogger->LogInfo(L"ÏµÍ³ĞŞ¸´£ºÈ«Á¿Ö´ĞĞ£¬·Å¿ª %d Ïî¡¢Õı³£ %d Ïî¡¢Ê§°Ü %d Ïî", fixedCount, cleanCount, failedCount);
+	if (failedCount == 0) swprintf_s(text, L"å·²æ”¾å¼€ %d é¡¹ï¼Œ%d é¡¹æœ¬æ¥å°±æ˜¯æ­£å¸¸çš„", fixedCount, cleanCount);
+	else swprintf_s(text, L"å·²æ”¾å¼€ %d é¡¹ï¼Œ%d é¡¹æ²¡æ”¹åŠ¨ï¼ˆéœ€è¦ç®¡ç†å‘˜æƒé™ï¼‰", fixedCount, failedCount);
+	if (currentLogger) currentLogger->LogInfo(L"ç³»ç»Ÿä¿®å¤ï¼šå…¨é‡æ‰§è¡Œï¼Œæ”¾å¼€ %d é¡¹ã€æ­£å¸¸ %d é¡¹ã€å¤±è´¥ %d é¡¹", fixedCount, cleanCount, failedCount);
 	NotifyPolicyChanged();
 	repair_status.set_text(text);
 	ShowFastTip(text);
@@ -1202,9 +1202,9 @@ void MainWindow::OpenRepairTool(int index)
 	const wchar_t* command = kRepairTools[index].command;
 	const HINSTANCE result = ShellExecuteW(_hWnd, L"open", command, nullptr, nullptr, SW_SHOWNORMAL);
 	if (reinterpret_cast<INT_PTR>(result) <= 32) {
-		std::wstring text = std::wstring(L"´ò²»¿ª¡¸") + kRepairTools[index].label + L"¡¹";
+		std::wstring text = std::wstring(L"æ‰“ä¸å¼€ã€Œ") + kRepairTools[index].label + L"ã€";
 		repair_status.set_text(text.c_str());
-		if (currentLogger) currentLogger->LogWarn(L"ÏµÍ³¹¤¾ß£º%s Æô¶¯Ê§°Ü", command);
+		if (currentLogger) currentLogger->LogWarn(L"ç³»ç»Ÿå·¥å…·ï¼š%s å¯åŠ¨å¤±è´¥", command);
 		ShowFastTip(text.c_str());
 	}
 }
@@ -1302,7 +1302,7 @@ LRESULT CALLBACK MainWindow::wndProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 		hWndMain = hWnd;
 		self = (MainWindow*) lParam;
 
-		//´°¿Ú¾ÓÖĞ
+		//çª—å£å±…ä¸­
 		RECT rect; GetWindowRect(hWnd, &rect);
 		rect.left = (screenWidth - (rect.right - rect.left)) / 2;
 		rect.top = (screenHeight - (rect.bottom - rect.top)) / 2 - 60;
@@ -1348,7 +1348,7 @@ LRESULT CALLBACK MainWindow::wndProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 			ShowWindow(hWnd, SW_HIDE);
 			if (!self->setTopMost) SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
 			if (!self->hideTipShowed) {
-				self->ShowTrayBaloonTip(L"JiYu Trainer ÌáÊ¾", L"´°¿ÚÒş²Øµ½´Ë´¦ÁË£¬Ë«»÷ÕâÀïÏÔÊ¾Ö÷½çÃæ");
+				self->ShowTrayBaloonTip(L"JiYu Trainer æç¤º", L"çª—å£éšè—åˆ°æ­¤å¤„äº†ï¼ŒåŒå‡»è¿™é‡Œæ˜¾ç¤ºä¸»ç•Œé¢");
 				self->hideTipShowed = true;
 			}
 			return TRUE;

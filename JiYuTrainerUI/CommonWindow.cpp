@@ -1,4 +1,4 @@
-#include "stdafx.h"
+ï»¿#include "stdafx.h"
 #include "CommonWindow.h"
 #include "ScanIPWindow.h"
 #include "resource.h"
@@ -33,7 +33,7 @@ CommonWindow::~CommonWindow()
 	_hWnd = nullptr;
 }
 
-//¹«¹²·½·¨
+//å…¬å…±æ–¹æ³•
 
 int CommonWindow::RunLoop()
 {
@@ -74,7 +74,7 @@ void CommonWindow::Hide()
 	ShowWindow(_hWnd, SW_HIDE);
 }
 
-//´°¿Ú´¦Àíº¯Êı
+//çª—å£å¤„ç†å‡½æ•°
 
 CommonWindow* CommonWindow::ptr(HWND hwnd)
 {
@@ -138,7 +138,7 @@ LRESULT CommonWindow::wndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPa
 		break;
 	}
 	case WM_SHOWWINDOW: {
-		//´°¿Ú¾ÓÖĞ
+		//çª—å£å±…ä¸­
 		RECT rect; GetWindowRect(hWnd, &rect);
 		rect.left = (screenWidth - (rect.right - rect.left)) / 2;
 		rect.top = (screenHeight - (rect.bottom - rect.top)) / 2 - 60;
