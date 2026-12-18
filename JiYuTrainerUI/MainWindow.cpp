@@ -13,6 +13,7 @@
 #include "../JiYuTrainer/SysHlp.h"
 #include "../JiYuTrainer/MD5Utils.h"
 #include "../JiYuTrainer/PathHelper.h"
+#include "../JiYuTrainer/EduProducts.h"
 #include "../JiYuTrainerUpdater/JiYuTrainerUpdater.h"
 
 using namespace std;
@@ -163,6 +164,8 @@ sciter::value MainWindow::docunmentComplete()
 	link_windowed_size = root.get_element_by_id(L"link_windowed_size");
 	text_fakescreen_path = root.get_element_by_id(L"text_fakescreen_path");
 	text_fakescreen_status = root.get_element_by_id(L"text_fakescreen_status");
+	link_refresh_edu_products = root.get_element_by_id(L"link_refresh_edu_products");
+	edu_product_list = root.get_element_by_id(L"edu_product_list");
 	repair_message = root.get_element_by_id(L"repair_message");
 	repair_list = root.get_element_by_id(L"repair_list");
 	repair_status = root.get_element_by_id(L"repair_status");
@@ -185,6 +188,7 @@ sciter::value MainWindow::docunmentComplete()
 	//Appily settings to ui
 	LoadSettingsToUi();
 	WritePendingLogs();
+	UpdateEduProductList();
 
 	return sciter::value(domComplete);
 }
@@ -196,6 +200,44 @@ sciter::value MainWindow::exitClick()
 sciter::value MainWindow::toGithub() {
 	SysHlp::OpenUrl(L"https://github.com/imengyu/JiYuTrainer");
 	return sciter::value::null();
+}
+sciter::value MainWindow::refreshEduProducts()
+{
+	UpdateEduProductList();
+	return sciter::value::null();
+}
+
+// 只读检测当前运行的教室软件：进程名 + 路径特征双命中，不注入、不结束进程。
+void MainWindow::UpdateEduProductList()
+{
+	if (!domComplete) return;
+
+	std::vector<EduDetectedItem> items;
+	EduDetectProducts(&items);
+
+	std::wstring html;
+	if (items.empty()) {
+		html = L"<div class=\"edu-item\">未检测到其他电子教室软件（仅检测，不接管）</div>";
+	}
+	else {
+		for (size_t i = 0; i < items.size(); ++i) {
+			WCHAR pidText[32] = { 0 };
+			swprintf_s(pidText, L"%lu", (unsigned long)items[i].pid);
+			html += L"<div class=\"edu-item\"><b>";
+			html += items[i].product;
+			html += L"</b>&nbsp;";
+			html += items[i].exe;
+			html += L"&nbsp;<span class=\"text-muted\">PID ";
+			html += pidText;
+			html += L"</span></div>";
+		}
+	}
+
+	LPCSTR utf8 = StringHlp::UnicodeToUtf8(html.c_str());
+	if (utf8) {
+		edu_product_list.set_html((UCHAR*)utf8, strlen(utf8));
+		FreeStringPtr(utf8);
+	}
 }
 
 void MainWindow::OnWmCommand(WPARAM wParam)
@@ -645,6 +687,9 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			setWindowedPercent += 10;
 			if (setWindowedPercent > 90) setWindowedPercent = 50;
 			UpdateWindowedSizeUi();
+		}
+		else if (ele.get_attribute("id") == L"link_refresh_edu_products") {
+			UpdateEduProductList();
 		}
 		else if (ele.get_attribute("id") == L"link_system_repair") ShowRepairPanel();
 		else if (ele.get_attribute("id") == L"link_repair_all" || ele.get_attribute("id") == L"link_repair_all2") RunRepairAll();

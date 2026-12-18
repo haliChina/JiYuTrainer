@@ -173,6 +173,7 @@
     <ClInclude Include="AppPublic.h" />
     <ClInclude Include="CAutoLock.h" />
     <ClInclude Include="DriverLoader.h" />
+    <ClInclude Include="EduProducts.h" />
     <ClInclude Include="JiYuTrainer.h" />
     <ClInclude Include="App.h" />
     <ClInclude Include="JyUdpAttack.h" />

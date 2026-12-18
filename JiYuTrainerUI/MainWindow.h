@@ -48,12 +48,14 @@ public:
 	sciter::value docunmentComplete();
 	sciter::value exitClick();
 	sciter::value toGithub();
+	sciter::value refreshEduProducts();
 
 	BEGIN_FUNCTION_MAP
 		FUNCTION_0("inspectorIsPresent", inspectorIsPresent);
 		FUNCTION_0("docunmentComplete", docunmentComplete);
 		FUNCTION_0("toGithub", toGithub);
 		FUNCTION_0("exitClick", exitClick);
+		FUNCTION_0("refreshEduProducts", refreshEduProducts);
 	END_FUNCTION_MAP
 
 	//Tray
@@ -147,6 +149,8 @@ private:
 	sciter::dom::element link_windowed_size;
 	sciter::dom::element text_fakescreen_path;
 	sciter::dom::element text_fakescreen_status;
+	sciter::dom::element link_refresh_edu_products;
+	sciter::dom::element edu_product_list;
 	sciter::dom::element repair_message;
 	sciter::dom::element repair_list;
 	sciter::dom::element repair_status;
@@ -202,6 +206,7 @@ private:
 	bool FakeScreenImageUsable() const;
 	void UpdateFakeScreenUi();
 	void UpdateWindowedSizeUi();
+	void UpdateEduProductList();
 	void ShowRepairPanel();
 	void RunRepairAll();
 	void RunRepairOne(int index);

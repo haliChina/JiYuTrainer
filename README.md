@@ -21,7 +21,10 @@
   - 系统修复：18 项被机房策略锁住的系统入口（任务管理器、注册表编辑器、命令提示符、运行框、控制面板、驱动器盘符、隐藏文件、IFEO 劫持等）逐项或一键放开，并提供 12 个系统工具入口。
   - 窗口化输入钩子释放：记录宿主安装的鼠标/键盘钩子（含转发的 TDMaster 钩子），窗口化生效时摘除并复位 `ClipCursor`/`BlockInput`/`ShowCursor`，窗口化期间拒绝宿主新装的输入钩子。
   - 关机/重启拦截增强：除 `ExitWindowsEx` 外，新增 `InitiateSystemShutdownExW/A`、`InitiateSystemShutdownW/A`、`NtShutdownSystem`、`NtSetSystemPowerState`、`NtInitiatePowerAction` 的弹窗确认拦截。
-- **未合并的部分**：Dzjs Trainer 的 x64 驱动、DXGI 抓屏与视频替换、多产品识别/进程兼容、独立更新器等。抓屏替换以本分支的 `FakeScreen` 表面实现，未引入 Dzjs 的 ReplaceState 状态机与编码器替换路径；其余依赖额外驱动的部分不在本次研究合并范围内。
+- **多产品识别（只读）**
+  - `JiYuTrainer/EduProducts.h` 移植 Dzjs 的产品识别表（极域、伽卡他卡、红蜘蛛、联想传奇、Veyon），规则为「进程名 + 路径特征」双命中（部分产品辅以同目录伴生文件）。
+  - 老 UI 的「防护」页显示检测到的教室软件及 PID，支持手动刷新；只做检测，不注入、不接管、不结束进程。
+- **未合并的部分**：Dzjs Trainer 的 x64 驱动、DXGI 抓屏与视频替换、多产品进程注入/接管、独立更新器等。抓屏替换以本分支的 `FakeScreen` 表面实现，未引入 Dzjs 的 ReplaceState 状态机与编码器替换路径；其余依赖额外驱动的部分不在本次研究合并范围内。
 
 ## 设置项（`JiYuTrainer.ini` 的 `[JTSettings]`）
 

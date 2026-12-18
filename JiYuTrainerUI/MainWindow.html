@@ -850,6 +850,19 @@
             white-space: nowrap;
             text-overflow: ellipsis;
         }
+        #page_guard .edu-product-list {
+            margin: 2px 30px 0 30px;
+            font-size: 12px;
+            line-height: 1.5;
+            max-height: 54px;
+            overflow: hidden;
+        }
+        #page_guard .edu-product-list .edu-item {
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
         #repair_message {
             top: 60px;
             bottom: 80px;
@@ -1060,6 +1073,11 @@
                     <div class="form-item">
                         <div class="fs-line"><span id="text_fakescreen_path"></span>&nbsp;<a href="#" id="link_clear_fake_screen" class="text-info" style="display: none;">清除</a></div>
                         <div class="fs-line" id="text_fakescreen_status"></div>
+                    </div>
+
+                    <div class="form-item" style="margin-top: 8px;">
+                        <div class="fs-line"><span>检测到的教室软件：</span>&nbsp;<a href="#" id="link_refresh_edu_products" class="text-info" style="font-size: 12px;">刷新</a></div>
+                        <div id="edu_product_list" class="edu-product-list"></div>
                     </div>
 
                     <div class="form-item" style="margin-top: 16px;">
@@ -1289,7 +1307,10 @@
         $(#btn_tab_setting).onClick = function() { selectTab(this, $(#page_setting)); }
         $(#btn_tab_debug).onClick = function() { selectTab(this, $(#page_debug)); }
         $(#btn_tab_about).onClick = function() { selectTab(this, $(#page_about)); }
-        $(#btn_tab_guard).onClick = function() { selectTab(this, $(#page_guard)); }
+        $(#btn_tab_guard).onClick = function() {
+            selectTab(this, $(#page_guard));
+            if (view.refreshEduProducts) view.refreshEduProducts();
+        }
 
         function showExitMessage() {
             $(#exit_message).attributes.addClass("shown");
