@@ -215,6 +215,36 @@
             提示：<b>设置必须保存才能生效。</b><br />
             在复制程序到U盘里时可一并复制配置文件 JiYuTrainer.ini ，这样您可以不用每次复制到新电脑上都重新配置一次设置。
         </div>
+        <div id="guard" class="page" style="display: none;">
+            <h3 style="color:#ff8b0d">防护页（本分支新增）</h3>
+            <p style="color:#006bef">
+                主界面「防护」页集中了本分支合并的防护与修复功能。修改设置后需要点击「保存设置」才会生效。
+            </p>
+            <h5 style="color:#ff8b0d">拦截键盘锁定</h5>
+            <p>
+                默认开启。拦截教师端下发的键盘锁定（低级键盘钩子、BlockInput、隐藏或清空光标等），与是否允许教师控制电脑无关。关闭后教师可以重新锁定键盘。
+            </p>
+            <h5 style="color:#ff8b0d">替换屏幕画面</h5>
+            <p>
+                选择一张图片（png/jpg/bmp）后，教师端监视或截屏时看到的是这张图片；未选择图片时显示黑屏。需要允许教师监视才会走抓屏路径。支持 GDI 抓屏的常用路径（BitBlt、StretchBlt、GetDIBits、PrintWindow、CreateDCA）。
+            </p>
+            <h5 style="color:#ff8b0d">广播窗口比例</h5>
+            <p>
+                点击「广播窗口：70%」可在 50% - 90% 之间循环切换，决定全屏广播被改成窗口后的大小。也可以在 JiYuTrainer.ini 的 <span class="mark">WindowedPercent</span> 中填写 25 - 95。
+            </p>
+            <h5 style="color:#ff8b0d">系统修复</h5>
+            <p>
+                检查并放开被机房策略锁住的系统入口：任务管理器、注册表编辑器、命令提示符、运行框、控制面板、文件夹选项、驱动器盘符、桌面右键菜单、桌面图标、文件扩展名、隐藏文件、显示设置、关机与注销、Win 键、任务栏右键、添加或删除程序、U 盘写保护，以及任务管理器/regedit/cmd 等被 IFEO 劫持的情况。可逐项修复，也可以一键修复。
+            </p>
+            <h5 style="color:#ff8b0d">检测到的教室软件</h5>
+            <p>
+                只读检测当前运行的教室软件（极域、伽卡他卡、红蜘蛛、联想传奇、Veyon 等），显示产品名、进程名与 PID。只做检测，不会注入、接管或结束任何进程。
+            </p>
+            <h5 style="color:#ff8b0d">关机与重启拦截</h5>
+            <p>
+                教师端通过极域发起的关机、重启、注销会先弹窗确认，选择取消则不会执行。覆盖 ExitWindowsEx、InitiateSystemShutdown* 以及 Nt* 电源调用。
+            </p>
+        </div>
         <div id="bordcast" class="page" style="display: none;">
             <h3 style="color:#ff8b0d">屏幕广播窗口的改动</h3>
             <div class="img"><img src="res:JiYuTrainerHelp3.png" /></div>
@@ -303,6 +333,7 @@
     <div class="catalog">
         <a data-type="catalog" data-id="introd" style="color: #ff8b0d">介绍</a>
         <a data-type="catalog" data-id="interface">软件界面</a>
+        <a data-type="catalog" data-id="guard">防护页（新增）</a>
         <a data-type="catalog" data-id="bordcast">屏幕广播窗口的改动</a>
         <a data-type="catalog" data-id="key">快捷键</a>
         <a data-type="catalog" data-id="others">其他</a>
