@@ -208,6 +208,7 @@ private:
 	void UpdateWindowedSizeUi();
 	void UpdateEduProductList();
 	void ShowRepairPanel();
+	int RenderRepairList();
 	void RunRepairAll();
 	void RunRepairOne(int index);
 	void OpenRepairTool(int index);

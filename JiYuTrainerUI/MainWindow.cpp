@@ -223,7 +223,7 @@ void MainWindow::UpdateEduProductList()
 		for (size_t i = 0; i < items.size(); ++i) {
 			WCHAR pidText[32] = { 0 };
 			swprintf_s(pidText, L"%lu", (unsigned long)items[i].pid);
-			html += L"<div class=\"edu-item\"><b>";
+			html += L"<div class=\"edu-item\"><span class=\"edu-dot\"></span><b>";
 			html += items[i].product;
 			html += L"</b>&nbsp;";
 			html += items[i].exe;
@@ -994,7 +994,11 @@ bool MainWindow::FakeScreenImageUsable() const
 void MainWindow::UpdateFakeScreenUi()
 {
 	check_fake_screen.set_value(sciter::value(setFakeScreenEnabled));
-	text_fakescreen_path.set_text(setFakeScreenImage.c_str());
+	std::wstring displayName = setFakeScreenImage;
+	const size_t slash = displayName.find_last_of(L"\\/");
+	if (slash != std::wstring::npos) displayName = displayName.substr(slash + 1);
+	text_fakescreen_path.set_text(displayName.c_str());
+	text_fakescreen_path.set_attribute("title", setFakeScreenImage.c_str());
 	link_clear_fake_screen.set_attribute("style", setFakeScreenImage.empty() ? L"display: none;" : L"");
 	if (setFakeScreenEnabled && !FakeScreenImageUsable())
 		text_fakescreen_status.set_text(L"图片不存在或不可读取，请重新选择");
@@ -1131,6 +1135,32 @@ static void NotifyPolicyChanged()
 		reinterpret_cast<LPARAM>(L"Policy"), SMTO_ABORTIFHUNG, 600, nullptr);
 }
 
+// 当前是否处于被限制状态：策略值存在即算（IFEO 的 Debugger 是 REG_SZ，
+// 只查存在性；视图选项类按 DWORD 与期望值比较）。
+static bool IsRepairEntryLocked(int index)
+{
+	if (index < 0 || index >= kRepairEntryCount) return false;
+	const RepairEntry& entry = kRepairEntries[index];
+	for (int i = 0; i < 8; ++i) {
+		const RepairOp& op = entry.ops[i];
+		if (op.key == nullptr || op.name == nullptr) continue;
+		HKEY handle = nullptr;
+		REGSAM access = KEY_QUERY_VALUE;
+		if (op.root == HKEY_LOCAL_MACHINE) access |= KEY_WOW64_64KEY;
+		if (RegOpenKeyExW(op.root, op.key, 0, access, &handle) != ERROR_SUCCESS)
+			continue;
+		DWORD type = 0;
+		DWORD data = 0;
+		DWORD size = sizeof(data);
+		const LONG query = RegQueryValueExW(handle, op.name, nullptr, &type, reinterpret_cast<LPBYTE>(&data), &size);
+		RegCloseKey(handle);
+		if (query != ERROR_SUCCESS && query != ERROR_MORE_DATA) continue;
+		if (op.remove) return true;
+		if (query == ERROR_MORE_DATA || type != REG_DWORD || data != op.value) return true;
+	}
+	return false;
+}
+
 // 0 = 本来就没锁，1 = 已放开，2 = 写不进去（多半是没有管理员权限）。
 static int ApplyRepairEntry(int index, std::wstring* detail)
 {
@@ -1182,17 +1212,30 @@ static int ApplyRepairEntry(int index, std::wstring* detail)
 	return 1;
 }
 
-void MainWindow::ShowRepairPanel()
+int MainWindow::RenderRepairList()
 {
 	std::wstring html;
+	int lockedCount = 0;
 	for (int i = 0; i < kRepairEntryCount; ++i) {
-		html += L"<div class=\"repair-row\"><div class=\"repair-info\"><b>";
+		const bool locked = IsRepairEntryLocked(i);
+		if (locked) ++lockedCount;
+		html += L"<div class=\"repair-row\"><div class=\"repair-info\"><div class=\"repair-title\"><b>";
 		html += kRepairEntries[i].title;
-		html += L"</b><span>";
+		html += L"</b><span class=\"repair-state ";
+		html += locked ? L"locked" : L"ok";
+		html += L"\"><span class=\"dot\"></span>";
+		html += locked ? L"被限制" : L"正常";
+		html += L"</span></div><span>";
 		html += kRepairEntries[i].detail;
-		html += L"</span></div><a href=\"#\" id=\"repair_item_";
-		html += std::to_wstring(i);
-		html += L"\" class=\"btn-common repair-btn\">修复</a></div>";
+		html += L"</span></div>";
+		if (locked) {
+			html += L"<a href=\"#\" id=\"repair_item_";
+			html += std::to_wstring(i);
+			html += L"\" class=\"btn-common repair-btn\">修复</a>";
+		} else {
+			html += L"<span class=\"repair-btn-ok\">正常</span>";
+		}
+		html += L"</div>";
 	}
 	html += L"<div class=\"repair-tools\"><b>系统工具</b><br/>";
 	for (int i = 0; i < kRepairToolCount; ++i) {
@@ -1207,7 +1250,17 @@ void MainWindow::ShowRepairPanel()
 	LPCSTR utf8 = StringHlp::UnicodeToUtf8(html.c_str());
 	repair_list.set_html((UCHAR*)utf8, (UINT)strlen(utf8));
 	FreeStringPtr(utf8);
-	repair_status.set_text(L"");
+	return lockedCount;
+}
+void MainWindow::ShowRepairPanel()
+{
+	const int lockedCount = RenderRepairList();
+	WCHAR text[96] = {};
+	if (lockedCount == 0)
+		wcscpy_s(text, L"未发现被限制的系统入口");
+	else
+		swprintf_s(text, L"检测到 %d 项被限制，可逐项修复或一键修复", lockedCount);
+	repair_status.set_text(text);
 	repair_message.set_attribute("class", L"window-extend-area with-mask upper shown");
 }
 void MainWindow::RunRepairOne(int index)
@@ -1221,6 +1274,7 @@ void MainWindow::RunRepairOne(int index)
 		else if (result == 2) currentLogger->LogWarn(L"系统修复：%s 写入失败", kRepairEntries[index].title);
 	}
 	NotifyPolicyChanged();
+	RenderRepairList();
 	repair_status.set_text(text.c_str());
 	ShowFastTip(text.c_str());
 }
@@ -1238,6 +1292,7 @@ void MainWindow::RunRepairAll()
 	else swprintf_s(text, L"已放开 %d 项，%d 项没改动（需要管理员权限）", fixedCount, failedCount);
 	if (currentLogger) currentLogger->LogInfo(L"系统修复：全量执行，放开 %d 项、正常 %d 项、失败 %d 项", fixedCount, cleanCount, failedCount);
 	NotifyPolicyChanged();
+	RenderRepairList();
 	repair_status.set_text(text);
 	ShowFastTip(text);
 }
