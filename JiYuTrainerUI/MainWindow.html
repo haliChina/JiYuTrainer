@@ -839,45 +839,66 @@
 
         /* 防护页与系统修复面板 */
         #page_guard {
-            overflow-y: auto;
+            position: relative;
+            overflow: hidden;
+            padding: 0;
         }
-        #page_guard .form-item {
-            margin-top: 2px;
+        #page_guard h4 {
+            margin: 0;
+            padding: 8px 10px 6px 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        #page_guard .guard-body {
+            position: absolute;
+            top: 38px;
+            left: 0;
+            right: 0;
+            bottom: 64px;
+            overflow-y: auto;
+            padding: 2px 10px;
+        }
+        #page_guard .guard-footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 26px;
+            height: 36px;
+            text-align: center;
         }
         #page_guard .guard-group {
             margin: 8px 0 2px 30px;
             font-size: 11px;
-            color: #aaa;
+            color: #999;
             letter-spacing: 1px;
         }
-        #page_guard .from-group > .guard-group:first-child {
+        #page_guard .guard-body > .guard-group:first-child {
             margin-top: 4px;
         }
         #page_guard .guard-row {
-            margin: 2px 30px 0 30px;
+            margin: 0 30px;
             font-size: 12px;
-            color: #666;
-            line-height: 22px;
+            color: #555;
+            line-height: 24px;
             white-space: nowrap;
         }
         #page_guard .guard-link {
             font-size: 12px;
-            margin-right: 10px;
+            margin-left: 8px;
         }
         #page_guard .guard-label {
-            color: #666;
+            color: #555;
         }
         #page_guard .fs-line {
-            margin: 2px 30px 0 30px;
-            font-size: 12px;
-            color: #888;
+            margin: 0 30px 0 48px;
+            font-size: 11px;
+            color: #999;
             height: 18px;
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
         }
         #page_guard .edu-product-list {
-            margin: 2px 30px 0 30px;
+            margin: 2px 30px 0 48px;
             font-size: 12px;
             line-height: 1.5;
             max-height: 54px;
@@ -897,6 +918,9 @@
             background: #006bef;
             margin-right: 6px;
             vertical-align: middle;
+        }
+        #page_guard .edu-product-list .edu-dot.muted {
+            background: #ccc;
         }
         #repair_message {
             top: 60px;
@@ -1121,8 +1145,7 @@
             </div>
             <div class="window-page" id="page_guard">
                 <h4 class="mb-0">画面与防护</h4>
-                <div class="from-group">
-
+                <div class="guard-body">
                     <div class="guard-group">画面与广播</div>
                     <div class="guard-row">
                         <span class="form-check" style="width: 150px;" title="开启后教师端监视/截屏时看到的是你选择的图片；未选择图片时显示黑屏。需要允许教师监视才会走抓屏路径。">
@@ -1135,13 +1158,16 @@
                     <div class="fs-line"><span id="text_fakescreen_path"></span></div>
                     <div class="fs-line" id="text_fakescreen_status"></div>
                     <div class="guard-row">
-                        <a href="#" id="link_windowed_size" class="text-info guard-link" title="点击切换屏幕广播窗口化后的显示比例（50% - 90%）">广播窗口：70%</a>
+                        <span class="guard-label">广播窗口比例</span>
+                        <a href="#" id="link_windowed_size" class="text-info guard-link" title="点击切换屏幕广播窗口化后的显示比例（50% - 90%）">70%</a>
                     </div>
 
                     <div class="guard-group">输入与电源</div>
-                    <div class="form-check" style="width: 180px;" title="拦截教师端下发的键盘锁定命令（包括低级键盘钩子、BlockInput、隐藏或清空光标等）。默认开启，与是否允许教师控制无关。">
-                        <input type="checkbox" id="check_block_keyboard_lock" checked="checked" />
-                        <label for="check_block_keyboard_lock">拦截键盘锁定</label>
+                    <div class="guard-row">
+                        <span class="form-check" style="width: 180px;" title="拦截教师端下发的键盘锁定命令（包括低级键盘钩子、BlockInput、隐藏或清空光标等）。默认开启，与是否允许教师控制无关。">
+                            <input type="checkbox" id="check_block_keyboard_lock" checked="checked" />
+                            <label for="check_block_keyboard_lock">拦截键盘锁定</label>
+                        </span>
                     </div>
 
                     <div class="guard-group">系统与检测</div>
@@ -1150,14 +1176,14 @@
                         <a href="#" id="link_repair_all" class="text-info guard-link" title="一键放开所有被锁住的系统入口">一键修复</a>
                     </div>
                     <div class="guard-row">
-                        <span class="guard-label">检测到的教室软件</span>&nbsp;
+                        <span class="guard-label">检测到的教室软件（仅检测）</span>
                         <a href="#" id="link_refresh_edu_products" class="text-info guard-link">刷新</a>
                     </div>
                     <div id="edu_product_list" class="edu-product-list"></div>
                 </div>
-                <div class="text-center" style="margin-top:10px;">
-                    <a href="#" id="link_save_guard_setting" class="btn-common">保存设置</a>&nbsp;
-                    <a href="#" id="link_guard_setto_default" class="btn-common">恢复默认</a>&nbsp;
+                <div class="guard-footer">
+                    <a href="#" id="link_save_guard_setting" class="btn-common">保存设置</a>
+                    <a href="#" id="link_guard_setto_default" class="btn-common">恢复默认</a>
                 </div>
             </div>
         </div>

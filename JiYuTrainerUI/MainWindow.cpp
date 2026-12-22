@@ -217,7 +217,7 @@ void MainWindow::UpdateEduProductList()
 
 	std::wstring html;
 	if (items.empty()) {
-		html = L"<div class=\"edu-item\">未检测到其他电子教室软件（仅检测，不接管）</div>";
+		html = L"<div class=\"edu-item\"><span class=\"edu-dot muted\"></span>未检测到其他教室软件</div>";
 	}
 	else {
 		for (size_t i = 0; i < items.size(); ++i) {
@@ -1000,8 +1000,11 @@ void MainWindow::UpdateFakeScreenUi()
 	text_fakescreen_path.set_text(displayName.c_str());
 	text_fakescreen_path.set_attribute("title", setFakeScreenImage.c_str());
 	link_clear_fake_screen.set_attribute("style", setFakeScreenImage.empty() ? L"display: none;" : L"");
-	if (setFakeScreenEnabled && !FakeScreenImageUsable())
+	text_fakescreen_status.set_attribute("style", L"");
+	if (setFakeScreenEnabled && !FakeScreenImageUsable()) {
 		text_fakescreen_status.set_text(L"图片不存在或不可读取，请重新选择");
+		text_fakescreen_status.set_attribute("style", L"color:#d00;");
+	}
 	else if (setFakeScreenEnabled)
 		text_fakescreen_status.set_text(L"保存后生效：教师将看到这张图片");
 	else if (!setFakeScreenImage.empty())
@@ -1012,7 +1015,7 @@ void MainWindow::UpdateFakeScreenUi()
 void MainWindow::UpdateWindowedSizeUi()
 {
 	WCHAR buf[64];
-	swprintf_s(buf, L"广播窗口：%d%%", setWindowedPercent);
+	swprintf_s(buf, L"%d%%", setWindowedPercent);
 	link_windowed_size.set_text(buf);
 }
 
