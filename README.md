@@ -18,6 +18,7 @@
 - **防护与修复（重写自 [yunsjxh/Dzjs-Trainer](https://github.com/yunsjxh/Dzjs-Trainer) 的成果，界面全部沿用原版 Sciter HTML UI，未引入其 C++ 自绘界面）**
   - 键盘锁拦截：`BlockKeyboardLock`（默认开）拦截 `WH_KEYBOARD`/`WH_KEYBOARD_LL` 钩子（A/W 两版），并拦截 `ShowCursor(FALSE)`、`SetCursor(NULL)`、`ClipCursor`、`SetCursorPos`、`BlockInput(TRUE)`。
   - 广播窗口化比例：`WindowedPercent`（25-95，默认 70），替代原先固定的 3/4 × 4/5。
+  - DXGI 抓屏接管：`DxgiRewrite`（0=关、1=仅记录、2=改写，默认 0）。开启后钩住 `IDXGIOutput1::DuplicateOutput` 与 `IDXGIOutputDuplication::AcquireNextFrame`，把桌面复制拿到的帧换成当前替换画面（黑屏/图片）；默认关闭，确认目标机走 DXGI 后再开。
   - 系统修复：18 项被机房策略锁住的系统入口（任务管理器、注册表编辑器、命令提示符、运行框、控制面板、驱动器盘符、隐藏文件、IFEO 劫持等）逐项或一键放开，并提供 12 个系统工具入口。
   - 窗口化输入钩子释放：记录宿主安装的鼠标/键盘钩子（含转发的 TDMaster 钩子），窗口化生效时摘除并复位 `ClipCursor`/`BlockInput`/`ShowCursor`，窗口化期间拒绝宿主新装的输入钩子。
   - 关机/重启拦截增强：除 `ExitWindowsEx` 外，新增 `InitiateSystemShutdownExW/A`、`InitiateSystemShutdownW/A`、`NtShutdownSystem`、`NtSetSystemPowerState`、`NtInitiatePowerAction` 的弹窗确认拦截。
@@ -34,6 +35,7 @@
 | `FakeScreenImage` | 空 | 替换图片路径（png/jpg/bmp） |
 | `BlockKeyboardLock` | TRUE | 拦截键盘锁定与输入封锁 |
 | `WindowedPercent` | 70 | 广播窗口化比例（25-95） |
+| `DxgiRewrite` | 0 | DXGI 抓屏接管：0 关闭 / 1 仅记录 / 2 改写（需重新注入生效） |
 
 ## 源码编码约定
 

@@ -228,6 +228,10 @@
             <p>
                 选择一张图片（png/jpg/bmp）后，教师端监视或截屏时看到的是这张图片；未选择图片时显示黑屏。需要允许教师监视才会走抓屏路径。支持 GDI 抓屏的常用路径（BitBlt、StretchBlt、GetDIBits、PrintWindow、CreateDCA）。
             </p>
+            <h5 style="color:#ff8b0d">DXGI 抓屏接管</h5>
+            <p>
+                点击「DXGI 抓屏接管：关」可在 关 / 仅记录 / 改写 之间切换。开启后，走 DXGI 桌面复制的产品（部分新版红蜘蛛、伽卡他卡、Veyon 等）抓到的画面也会被替换。默认关闭；修改后需要重新注入极域进程才生效，建议先在隔离环境确认目标机确实走 DXGI。
+            </p>
             <h5 style="color:#ff8b0d">广播窗口比例</h5>
             <p>
                 点击「广播窗口：70%」可在 50% - 90% 之间循环切换，决定全屏广播被改成窗口后的大小。也可以在 JiYuTrainer.ini 的 <span class="mark">WindowedPercent</span> 中填写 25 - 95。

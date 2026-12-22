@@ -162,6 +162,7 @@ sciter::value MainWindow::docunmentComplete()
 	link_choose_fake_screen = root.get_element_by_id(L"link_choose_fake_screen");
 	link_clear_fake_screen = root.get_element_by_id(L"link_clear_fake_screen");
 	link_windowed_size = root.get_element_by_id(L"link_windowed_size");
+	link_dxgi_rewrite = root.get_element_by_id(L"link_dxgi_rewrite");
 	text_fakescreen_path = root.get_element_by_id(L"text_fakescreen_path");
 	text_fakescreen_status = root.get_element_by_id(L"text_fakescreen_status");
 	link_refresh_edu_products = root.get_element_by_id(L"link_refresh_edu_products");
@@ -688,6 +689,10 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			if (setWindowedPercent > 90) setWindowedPercent = 50;
 			UpdateWindowedSizeUi();
 		}
+		else if (ele.get_attribute("id") == L"link_dxgi_rewrite") {
+			setDxgiRewrite = (setDxgiRewrite + 1) % 3;
+			UpdateDxgiRewriteUi();
+		}
 		else if (ele.get_attribute("id") == L"link_refresh_edu_products") {
 			UpdateEduProductList();
 		}
@@ -898,6 +903,7 @@ void MainWindow::LoadSettings()
 	setFakeScreenImage = fakeImage.c_str();
 	setBlockKeyboardLock = settings->GetSettingBool(L"BlockKeyboardLock", true);
 	setWindowedPercent = settings->GetSettingInt(L"WindowedPercent", 70);
+	setDxgiRewrite = settings->GetSettingInt(L"DxgiRewrite", 0);
 	if (setWindowedPercent < 25 || setWindowedPercent > 95) setWindowedPercent = 70;
 }
 void MainWindow::LoadSettingsToUi()
@@ -918,6 +924,7 @@ void MainWindow::LoadSettingsToUi()
 	check_block_keyboard_lock.set_value(sciter::value(setBlockKeyboardLock));
 	UpdateFakeScreenUi();
 	UpdateWindowedSizeUi();
+	UpdateDxgiRewriteUi();
 }
 void MainWindow::SaveSettings()
 {
@@ -952,7 +959,9 @@ void MainWindow::SaveSettings()
 	settings->SetSettingBool(L"FakeScreenEnabled", setFakeScreenEnabled);
 	settings->SetSettingStr(L"FakeScreenImage", setFakeScreenImage);
 	settings->SetSettingInt(L"WindowedPercent", setWindowedPercent);
+	settings->SetSettingInt(L"DxgiRewrite", setDxgiRewrite);
 	UpdateFakeScreenUi();
+	UpdateDxgiRewriteUi();
 
 	currentWorker->InitSettings();
 }
@@ -978,6 +987,7 @@ void MainWindow::ResetSettings()
 	setFakeScreenImage = L"";
 	setBlockKeyboardLock = true;
 	setWindowedPercent = 70;
+	setDxgiRewrite = 0;
 
 	LoadSettingsToUi();
 	SaveSettings();
@@ -1017,6 +1027,11 @@ void MainWindow::UpdateWindowedSizeUi()
 	WCHAR buf[64];
 	swprintf_s(buf, L"%d%%", setWindowedPercent);
 	link_windowed_size.set_text(buf);
+}
+void MainWindow::UpdateDxgiRewriteUi()
+{
+	const wchar_t* text = setDxgiRewrite == 2 ? L"改写" : (setDxgiRewrite == 1 ? L"仅记录" : L"关");
+	link_dxgi_rewrite.set_text(text);
 }
 
 // ---------------------------------------------------------------------------

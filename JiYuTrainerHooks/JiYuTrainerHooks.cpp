@@ -9,6 +9,7 @@
 #include "StringSplit.h"
 #include "mhook-lib/mhook.h"
 #include "../JiYuTrainer/JyProtocol.h"
+#include "DxgiCapture.h"
 #include <list>
 #include <string>
 #include <mutex>
@@ -343,6 +344,43 @@ static void DestroyFakeScreenSurfaces()
 	DestroyFakeScreenSurface();
 }
 
+// ---- DXGI 桌面复制接管（DxgiCapture）需要的两个回调 ----
+// 只有「黑屏」或「图片」模式才需要改写宿主抓到的帧；正常放行时返回 false。
+bool VReplacementActive()
+{
+	return GetFakeScreenMode() != FakeScreenModeReal;
+}
+
+// 把当前替换画面铺满一块 w×h 的 BGRA8 缓冲。表面是 top-down 的 32bpp DIB，
+// 与 DXGI 的 staging 纹理行序一致；尺寸不一致时按最近邻缩放。
+bool VFillReplacementBgraOutput(BYTE* dst, LONG stride, LONG w, LONG h)
+{
+	if (!dst || w <= 0 || h <= 0 || stride <= 0) return false;
+	std::lock_guard<std::recursive_mutex> lock(g_fakeScreenMutex);
+	if (GetFakeScreenMode() == FakeScreenModeReal) return false;
+	if (!g_fakeScreenDC && !CreateFakeScreenSurface()) return false;
+	if (!g_fakeScreenPixels || g_fakeScreenWidth <= 0 || g_fakeScreenHeight <= 0) return false;
+
+	const LONG sw = (LONG)g_fakeScreenWidth;
+	const LONG sh = (LONG)g_fakeScreenHeight;
+	for (LONG y = 0; y < h; ++y)
+	{
+		DWORD* row = (DWORD*)(dst + (size_t)y * (size_t)stride);
+		const LONG sy = (sh == h) ? y : (LONG)((long long)y * sh / h);
+		const DWORD* src = g_fakeScreenPixels + (size_t)sy * sw;
+		if (sw == w)
+		{
+			memcpy(row, src, (size_t)w * sizeof(DWORD));
+		}
+		else
+		{
+			for (LONG x = 0; x < w; ++x)
+				row[x] = src[(LONG)((long long)x * sw / w)];
+		}
+	}
+	return true;
+}
+
 // ---- 窗口化输入钩子跟踪（移植自 Dzjs Trainer GuardInput 的核心策略）----
 // 窗口化之后宿主还挂着的鼠标/键盘钩子会把键鼠全部吃掉，用户点桌面、点任务栏
 // 都没有反应。这里记录宿主装过的输入钩子，窗口化一生效就摘掉并复位全局输入状态，
@@ -387,6 +425,7 @@ void VUnloadAll() {
 		runOPWhiteList.clear();
 		if (hMenuGb) DestroyMenu(hMenuGb);
 		VUnInstallHooks();
+		VDxgiCaptureUninstall();
 		DestroyFakeScreenSurfaces();
 		if (g_fakeScreenImage) { delete g_fakeScreenImage; g_fakeScreenImage = NULL; }
 		if (g_gdiplusToken) { Gdiplus::GdiplusShutdown(g_gdiplusToken); g_gdiplusToken = 0; }
@@ -459,6 +498,8 @@ void VRunMain() {
 	VCreateMsgCenter();
 	VOpenFuckDrivers();
 	VInstallHooks(VirusModeHook);
+	// DxgiRewrite=0 时内部直接返回，不打槽、不起线程
+	VDxgiCaptureStart();
 	VSendMessageBack(L"hkb:succ", hWndMsgCenter);
 }
 void VLoadRealVirus() {

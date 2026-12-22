@@ -93,6 +93,7 @@ private:
 
 	// 画面替换 / 键盘锁拦截 / 广播窗口化比例（合并自 JiYuTrainer_Next 与 Dzjs Trainer）
 	bool setFakeScreenEnabled = false;
+	int setDxgiRewrite = 0;
 	bool setBlockKeyboardLock = true;
 	int setWindowedPercent = 70;
 	std::wstring setFakeScreenImage;
@@ -147,6 +148,7 @@ private:
 	sciter::dom::element link_choose_fake_screen;
 	sciter::dom::element link_clear_fake_screen;
 	sciter::dom::element link_windowed_size;
+	sciter::dom::element link_dxgi_rewrite;
 	sciter::dom::element text_fakescreen_path;
 	sciter::dom::element text_fakescreen_status;
 	sciter::dom::element link_refresh_edu_products;
@@ -206,6 +208,7 @@ private:
 	bool FakeScreenImageUsable() const;
 	void UpdateFakeScreenUi();
 	void UpdateWindowedSizeUi();
+	void UpdateDxgiRewriteUi();
 	void UpdateEduProductList();
 	void ShowRepairPanel();
 	int RenderRepairList();
