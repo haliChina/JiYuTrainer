@@ -28,6 +28,10 @@
 
   python3 jy_policy_parser.py selftest
 
+  python3 jy_policy_parser.py send-mess --target 192.168.1.10 --feature 3 [--dry-run]
+
+  python3 jy_policy_parser.py replay-fppa policy.bin --target 192.168.1.10 [--dry-run]
+
 
 
 说明：
@@ -38,6 +42,12 @@
 
   报文偏移以《极域电子教室网络请求分析报告》的样本为准，不同版本可能有差异。
 
+风险提示：
+
+  send-mess / replay-fppa 会真的向目标主机发送数据包。仅在你拥有、管理或已获
+  明确授权的实验设备与网络上使用；不要用于绕过组织的安全管理或影响他人设备。
+  两个命令默认只做封包预览（--dry-run），真正发送必须显式加 --confirm。
+
 """
 
 
@@ -46,9 +56,12 @@ import argparse
 
 import json
 
+import socket
 import struct
 
 import sys
+import threading
+import time
 
 
 
@@ -469,6 +482,103 @@ def _build_anno(state=5, ip="192.168.165.17"):
 
 
 
+# ---------------------------------------------------------------------------
+# 构造与发送（研究用）
+# ---------------------------------------------------------------------------
+
+def build_mess(target_ip, feature_id, payload=b""):
+    """构造教师端 -> 学生端的 MESS 控制命令（UDP 5512）。
+
+    字段布局见 docs/极域协议参考.md 第三章：
+      0   魔数 MESS
+      4   字段 A（抓包观察为 1）
+      8   字段 B（抓包观察为 1）
+      12  目标学生 IP（网络字节序）
+      16  payload 长度（抓包样本 865）
+      32  feature id（小端）
+    样本总长 881 字节，未用字段保持 0。
+    """
+    buf = bytearray(881)
+    buf[0:4] = b"MESS"
+    struct.pack_into("<I", buf, 4, 1)
+    struct.pack_into("<I", buf, 8, 1)
+    buf[12:16] = bytes(int(x) for x in target_ip.split("."))
+    struct.pack_into("<I", buf, 16, 865)
+    struct.pack_into("<I", buf, 32, int(feature_id))
+    if payload:
+        if len(payload) > 881 - 36:
+            raise ValueError("payload 过长")
+        buf[36:36 + len(payload)] = payload
+    return bytes(buf)
+
+
+def _filetime_now():
+    # Windows FILETIME：1601-01-01 起的 100ns 计数；Unix 纪元差 11644473600 秒。
+    return int((time.time() + 11644473600) * 10000000)
+
+
+def build_trfd(file_size, filetime=None, flags=0x20):
+    """构造 TRFD 文件描述帧（TCP 4806，教师 -> 学生）。
+
+    帧格式：00 00 01 00 + "TRFD" + 小端长度 + 28 字节 payload：
+      计数(4，样本为 2) + 8 字节 0 + 文件大小(4) + 标志(4，样本 0x20) + FILETIME(8)
+    """
+    if filetime is None:
+        filetime = _filetime_now()
+    payload = (struct.pack("<I", 2) + b"\x00" * 8
+               + struct.pack("<I", file_size)
+               + struct.pack("<I", flags)
+               + struct.pack("<Q", filetime))
+    return b"\x00\x00\x01\x00" + b"TRFD" + struct.pack("<I", len(payload)) + payload
+
+
+def build_brfd(chunk):
+    """构造 BRFD 分片帧：00 00 01 00 + "BRFD" + 小端长度 + 数据。
+
+    注意：文档只说明「由若干 BRFD 分片传完整个文件」，分片头部是否还有
+    序号/偏移字段尚未确认；这里按「前缀 + 魔数 + 长度 + 数据」的最简形式构造，
+    属于推断实现，需用真实抓包核对。
+    """
+    return b"\x00\x00\x01\x00" + b"BRFD" + struct.pack("<I", len(chunk)) + chunk
+
+
+def build_worb():
+    """构造 WORB 通道握手帧（推断：前缀 + 魔数 + 0 长度）。"""
+    return b"\x00\x00\x01\x00" + b"WORB" + struct.pack("<I", 0)
+
+
+def iter_brfd_frames(data, chunk_size=1024):
+    for i in range(0, len(data), chunk_size):
+        yield build_brfd(data[i:i + chunk_size])
+
+
+def send_udp(host, port, payload, timeout=3):
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.settimeout(timeout)
+        return s.sendto(payload, (host, port))
+
+
+def send_tcp_frames(host, port, frames, timeout=5):
+    sent = 0
+    with socket.create_connection((host, port), timeout=timeout) as s:
+        for f in frames:
+            s.sendall(f)
+            sent += len(f)
+    return sent
+
+
+def _parse_frame(frame):
+    """把一帧拆成 (magic, payload)，用于自检回读。"""
+    if len(frame) < 12 or frame[0:4] != b"\x00\x00\x01\x00":
+        raise ValueError("不是 4806 帧格式")
+    magic = frame[4:8].decode("ascii", "replace")
+    (length,) = struct.unpack_from("<I", frame, 8)
+    payload = frame[12:12 + length]
+    if len(payload) != length:
+        raise ValueError("帧长度字段与实际负载不一致")
+    return magic, payload
+
+
 def selftest():
 
     ok = True
@@ -541,6 +651,72 @@ def selftest():
 
 
 
+    # MESS 构造
+    pkt = build_mess("192.168.165.17", 3)
+    dec = decode_mess(pkt)
+    if (len(pkt) == 881 and dec["target_ip"] == "192.168.165.17"
+            and dec["feature_id"] == 3 and dec["payload_len"] == 865):
+        print("MESS 构造自检通过：881B feature=3")
+    else:
+        ok = False
+        print("MESS 构造自检失败:", dec)
+
+    # TRFD / BRFD 封包
+    trfd = build_trfd(3310, filetime=0x01DCE76B5784098F)
+    magic, payload = _parse_frame(trfd)
+    if (len(trfd) == 40 and magic == "TRFD" and len(payload) == 28
+            and struct.unpack_from("<I", payload, 12)[0] == 3310):
+        print("TRFD 构造自检通过：40B size=3310")
+    else:
+        ok = False
+        print("TRFD 构造自检失败: len=%d magic=%s payload=%d" % (len(trfd), magic, len(payload)))
+
+    blob2 = b"FPPA" + bytes(range(256)) * 8
+    frames = list(iter_brfd_frames(blob2, 1024))
+    rebuilt = b"".join(_parse_frame(f)[1] for f in frames)
+    if rebuilt == blob2 and all(_parse_frame(f)[0] == "BRFD" for f in frames):
+        print("BRFD 分片自检通过：%d 片重组一致" % len(frames))
+    else:
+        ok = False
+        print("BRFD 分片自检失败：重组不一致")
+
+    # 本地模拟服务器：验证真实 TCP 发送的帧序
+    wire_frames = [build_trfd(len(blob2))] + frames
+    wire = b"".join(wire_frames)
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    port = srv.getsockname()[1]
+    got = []
+
+    def _serve():
+        conn, _ = srv.accept()
+        buf = b""
+        try:
+            while len(buf) < len(wire):
+                part = conn.recv(65536)
+                if not part:
+                    break
+                buf += part
+        finally:
+            got.append(buf)
+            conn.close()
+            srv.close()
+
+    t = threading.Thread(target=_serve)
+    t.start()
+    try:
+        send_tcp_frames("127.0.0.1", port, wire_frames)
+        t.join(5)
+    except Exception as e:
+        ok = False
+        print("TCP 重放自检异常:", e)
+    if got and got[0] == wire:
+        print("TCP 重放自检通过：TRFD + %d 片 BRFD 共 %d 字节" % (len(frames), len(wire)))
+    else:
+        ok = False
+        print("TCP 重放自检失败：收到 %d 字节，期望 %d" % (len(got[0]) if got else -1, len(wire)))
+
     print("结果:", "全部通过" if ok else "存在失败")
 
     return 0 if ok else 1
@@ -601,6 +777,53 @@ def _print_dict(title, parsed, as_json):
 
 
 
+def _cmd_send_mess(args):
+    payload = args.payload.encode("utf-16-le") if args.payload else b""
+    pkt = build_mess(args.target, args.feature, payload)
+    info = {
+        "magic": "MESS",
+        "size": len(pkt),
+        "target": args.target,
+        "port": args.port,
+        "feature_id": args.feature,
+        "dry_run": bool(args.dry_run or not args.confirm),
+    }
+    if not args.dry_run and args.confirm:
+        info["sent"] = send_udp(args.target, args.port, pkt)
+    elif not args.dry_run and not args.confirm:
+        info["note"] = "未加 --confirm，仅构造未发送"
+    _print_dict("MESS 发送", info, args.json)
+    return 0
+
+
+def _cmd_replay_fppa(args):
+    with open(args.file, "rb") as f:
+        data = f.read()
+
+    parsed = parse_fppa(data)
+    frames = [build_trfd(len(data))] + list(iter_brfd_frames(data, args.chunk))
+    if args.handshake:
+        frames.insert(0, build_worb())
+
+    info = {
+        "magic": "FPPA",
+        "file": args.file,
+        "entries": len(parsed["entries"]),
+        "counts": parsed["counts"],
+        "target": args.target,
+        "port": args.port,
+        "frames": len(frames),
+        "bytes": sum(len(f) for f in frames),
+        "dry_run": bool(args.dry_run or not args.confirm),
+    }
+    if not args.dry_run and args.confirm:
+        info["sent"] = send_tcp_frames(args.target, args.port, frames)
+    elif not args.dry_run and not args.confirm:
+        info["note"] = "未加 --confirm，仅构造未发送"
+    _print_dict("FPPA 策略重放", info, args.json)
+    return 0
+
+
 def main(argv=None):
 
     parser = argparse.ArgumentParser(
@@ -649,6 +872,44 @@ def main(argv=None):
 
 
 
+    p = sub.add_parser("send-mess", help="构造并发送 MESS 控制命令（UDP 5512，研究用）")
+
+    p.add_argument("--target", required=True, help="目标 IP")
+
+    p.add_argument("--feature", type=int, default=3, help="feature id（小端，写入偏移 32）")
+
+    p.add_argument("--port", type=int, default=5512)
+
+    p.add_argument("--payload", default=None, help="可选 UTF-16LE 文本 payload")
+
+    p.add_argument("--dry-run", action="store_true", help="只构造不发送（默认）")
+
+    p.add_argument("--confirm", action="store_true", help="确认真实发送")
+
+    p.add_argument("--json", action="store_true")
+
+
+
+    p = sub.add_parser("replay-fppa", help="按 TRFD/BRFD 把 FPPA 策略重放给目标（研究用）")
+
+    p.add_argument("file")
+
+    p.add_argument("--target", required=True, help="目标 IP")
+
+    p.add_argument("--port", type=int, default=4806)
+
+    p.add_argument("--chunk", type=int, default=1024, help="BRFD 分片大小")
+
+    p.add_argument("--handshake", action="store_true", help="先发 WORB 握手帧（推断行为）")
+
+    p.add_argument("--dry-run", action="store_true", help="只构造不发送（默认）")
+
+    p.add_argument("--confirm", action="store_true", help="确认真实发送")
+
+    p.add_argument("--json", action="store_true")
+
+
+
     sub.add_parser("selftest", help="运行内置自检")
 
 
@@ -660,6 +921,14 @@ def main(argv=None):
     if args.cmd == "selftest":
 
         return selftest()
+
+    if args.cmd == "send-mess":
+
+        return _cmd_send_mess(args)
+
+    if args.cmd == "replay-fppa":
+
+        return _cmd_replay_fppa(args)
 
 
 

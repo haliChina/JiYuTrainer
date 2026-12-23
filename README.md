@@ -37,6 +37,24 @@
 | `WindowedPercent` | 70 | 广播窗口化比例（25-95） |
 | `DxgiRewrite` | 0 | DXGI 抓屏接管：0 关闭 / 1 仅记录 / 2 改写（需重新注入生效） |
 
+## 协议研究工具（`tools/jy_policy_parser.py`）
+
+除离线解析外，新增两个**发送类**研究命令，默认只构造不发送，必须显式 `--confirm` 才会真正发网络包：
+
+```bash
+# 构造教师端 -> 学生端的 MESS 控制命令（UDP 5512，feature id 写在偏移 32）
+python3 tools/jy_policy_parser.py send-mess --target 192.168.1.10 --feature 3 --dry-run
+
+# 把 FPPA 应用白名单按 TRFD + BRFD 分片重放给目标（TCP 4806）
+python3 tools/jy_policy_parser.py replay-fppa policy.bin --target 192.168.1.10 --dry-run
+```
+
+- `replay-fppa` 会先解析 FPPA（校验魔数、统计白名单条目），再按文档格式构造 `TRFD` 文件描述帧与 `BRFD` 分片。
+- **BRFD 分片头部是否还有序号/偏移字段尚未确认**，当前按「前缀 + 魔数 + 长度 + 数据」的最简形式构造，属于推断实现；`--handshake` 会先发 `WORB`（同为推断）。请用真实抓包核对后再依赖。
+- 自检：`python3 tools/jy_policy_parser.py selftest`，包含 MESS/TRFD/BRFD 构造与本地模拟 TCP 服务器回读。
+
+> 风险与免责：这两个命令会向目标主机发送真实数据包，可能改变对方极域客户端的应用白名单/控制状态。仅在你拥有、管理或已获得明确授权的实验设备与网络上使用；不要用于绕过组织的安全管理、影响他人设备或干扰正常教学秩序。因使用本工具造成的任何后果由使用者自行承担。
+
 ## 源码编码约定
 
 原仓库的 C++ 源码与 HTML 混杂 GBK / UTF-8 编码，在非中文代码页的构建机（如 GitHub Actions 的英文版 `windows-latest`）上会被 MSVC 按 cp1252 解读，导致程序运行时界面与状态文案全部乱码。本分支已统一为：
