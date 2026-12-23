@@ -176,7 +176,10 @@
     <ClCompile Include="disasm-lib\disasm_x86.c" />
     <ClCompile Include="disasm-lib\misc.c" />
     <ClCompile Include="dllmain.cpp" />
-    <ClCompile Include="DxgiCapture.cpp" />
+    <ClCompile Include="DxgiCapture.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalOptions>/U CINTERFACE /utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="JiYuTrainerHooks.cpp" />
     <ClCompile Include="mhook-lib\mhook.cpp" />
     <ClCompile Include="stdafx.cpp">
