@@ -42,7 +42,7 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Build all x86 projects (Driver excluded: needs WDK)
+      - name: "Build all x86 projects (Driver excluded: needs WDK)"
         shell: cmd
         run: msbuild JiYuTrainer.sln "/t:JiYuTrainerUI;JiYuTrainerHooks;JiYuTrainerUpdater;JiYuTrainer" /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143 /m /v:m /nologo
 
