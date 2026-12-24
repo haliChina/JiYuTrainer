@@ -31,7 +31,9 @@ UPEXPORT_CFUNC(BOOL) JUpdater_CheckUpdate(bool byUser)
 
 UPEXPORT_CFUNC(BOOL) JUpdater_GetUpdateNew(LPCSTR buffer, size_t maxCount)
 {
-	if (buffer && maxCount) buffer[0] = '\0';
+	// 接口参数是 const 指针，这里不写缓冲；无更新内容时直接返回 FALSE。
+	UNREFERENCED_PARAMETER(buffer);
+	UNREFERENCED_PARAMETER(maxCount);
 	return FALSE;
 }
 
