@@ -2,10 +2,37 @@ name: build
 
 on:
   push:
-    branches: [master]
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
   workflow_dispatch:
 
+# 覆盖范围说明：
+#   x86 主程序 + Hooks + Updater + UI 在 build-x86 里显式构建；
+#   Hooks 另跑 x64（极域 64 位进程需要）；
+#   JiYuTrainerDriver 需要 WDK，GitHub 的 windows-latest 镜像不自带，
+#   暂不纳入 CI，原因见 README「构建」一节。
 jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python parser selftest
+        env:
+          PYTHONUTF8: '1'
+        run: python tools/jy_policy_parser.py selftest
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build and run C++ protocol test
+        shell: cmd
+        run: |
+          msbuild tests\protocol_test.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143 /m /v:m /nologo
+          tests\bin\protocol_test.exe
+
   build-x86:
     runs-on: windows-latest
     steps:
@@ -15,30 +42,48 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Python parser selftest
-        env:
-          PYTHONUTF8: '1'
-        run: python tools/jy_policy_parser.py selftest
-
-      - name: Build JiYuTrainer (Release x86)
+      - name: Build all x86 projects (Driver excluded: needs WDK)
         shell: cmd
-        run: msbuild JiYuTrainer.sln /t:JiYuTrainer /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143 /m /v:m /nologo
+        run: msbuild JiYuTrainer.sln "/t:JiYuTrainerUI;JiYuTrainerHooks;JiYuTrainerUpdater;JiYuTrainer" /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143 /m /v:m /nologo
 
       - name: Verify release strings (UTF-8 / no mojibake)
         env:
           PYTHONUTF8: '1'
         run: python tools/verify_release.py Release/JiYuTrainer.exe
 
+      - name: Generate SHA256 manifest
+        shell: pwsh
+        run: |
+          Get-ChildItem Release -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash, $_.Name
+          } | Out-File -Encoding utf8 Release/SHA256SUMS.txt
+          Get-Content Release/SHA256SUMS.txt
+
       - name: Upload build outputs
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-release-x86
-          path: |
-            Release/
-            JiYuTrainer/Release/
-            JiYuTrainerUI/Release/
-            JiYuTrainerHooks/Release/
-            JiYuTrainerUpdater/Release/
-          if-no-files-found: ignore
+          path: Release/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-hooks-x64:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Hooks x64
+        shell: cmd
+        run: msbuild JiYuTrainerHooks\JiYuTrainerHooks.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:m /nologo
+
+      - name: Upload Hooks x64
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-hooks-x64
+          path: x64/Release/JiYuTrainerHooks.dll
+          if-no-files-found: error
           retention-days: 7

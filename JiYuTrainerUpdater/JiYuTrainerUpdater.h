@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "stdafx.h"
 
 #define UPDATE_STATUS_NOT_SUPPORT 0
@@ -10,17 +10,12 @@
 #define UPDATE_STATUS_DWONLAODING 6
 #define UPDATE_STATUS_FINISHED 7
 
+// 研究分支已禁用在线更新（原明文 HTTP + 无签名校验通道已移除）。
+// 以下接口仅为兼容 UI 调用保留，均不发起网络请求。
 UPEXPORT_CFUNC(BOOL) JUpdater_CheckInternet();
 UPEXPORT_CFUNC(BOOL) JUpdater_CheckUpdate(bool byUser);
 UPEXPORT_CFUNC(BOOL) JUpdater_GetUpdateNew(LPCSTR buffer, size_t maxCount);
 UPEXPORT_CFUNC(LPCWSTR) JUpdater_GetUpdateNewVer();
-
-int CheckServerForUpdateInfo(bool byUser);
-BOOL CheckServerForUpdateNew(LPCSTR buffer, size_t maxCount);
-BOOL CheckServerForUpdateVer();
-bool CheckLastUpdateDate(LPCWSTR iniPath);
-DWORD WINAPI UpdateDownloadThread(LPVOID lpThreadParameter);
-int UpdateProgressFunc(void* ptr, double TotalToDownload, double NowDownloaded, double TotalToUpload, double NowUploaded);
 
 typedef void(*UpdateDownloadCallback)(LPCWSTR precent, LPARAM lParam, int status);
 

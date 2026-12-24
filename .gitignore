@@ -1,2 +1,11 @@
 __pycache__/
 *.pyc
+
+# 预编译二进制不入库，统一由 CI 构建产出（issue #2）
+*.exe
+*.sys
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.obj
