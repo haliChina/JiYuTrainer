@@ -22,6 +22,13 @@
 #include <dwmapi.h>
 #include <TlHelp32.h>
 
+// x64 下 GWL_USERDATA 未定义，改用 GWLP_USERDATA；这里存的是小整数，不需要指针宽度。
+#ifdef _WIN64
+#define JT_GWL_USERDATA GWLP_USERDATA
+#else
+#define JT_GWL_USERDATA GWL_USERDATA
+#endif
+
 #define TIMER_WATCH_DOG_SRV 10011
 #define TIMER_AUTO_HIDE 10012
 #define TIMER_COUNTDOWN_TICK 10013
@@ -1073,7 +1080,7 @@ INT_PTR CALLBACK VShowOpConfirmWndProc(HWND hDlg, UINT message, WPARAM wParam, L
 		SetDlgItemText(hDlg, IDC_EDIT_OP_PATH, currOpCfPath);
 		SetDlgItemText(hDlg, IDC_EDIT_OP_PARARM, currOpCfPararm);
 
-		SetWindowLong(GetDlgItem(hDlg, IDNO), GWL_USERDATA, (LPARAM)30);
+		SetWindowLong(GetDlgItem(hDlg, IDNO), JT_GWL_USERDATA, (LPARAM)30);
 		SetTimer(hDlg, TIMER_COUNTDOWN_TICK, 1000, NULL);
 
 		lResult = TRUE;
@@ -1081,10 +1088,10 @@ INT_PTR CALLBACK VShowOpConfirmWndProc(HWND hDlg, UINT message, WPARAM wParam, L
 	}
 	case WM_TIMER: {
 		if (wParam == TIMER_COUNTDOWN_TICK) {
-			int w = GetWindowLong(GetDlgItem(hDlg, IDNO), GWL_USERDATA);
+			int w = GetWindowLong(GetDlgItem(hDlg, IDNO), JT_GWL_USERDATA);
 			if (w > 0) {
 				WCHAR str[18]; swprintf_s(str, L"拒绝 (%d)", w); 
-				SetWindowLong(GetDlgItem(hDlg, IDNO), GWL_USERDATA, (LPARAM)(w - 1));
+				SetWindowLong(GetDlgItem(hDlg, IDNO), JT_GWL_USERDATA, (LPARAM)(w - 1));
 				SetDlgItemText(hDlg, IDNO, str);
 			}
 			else SendMessage(hDlg, WM_COMMAND, IDNO, NULL);
@@ -1125,7 +1132,7 @@ INT_PTR CALLBACK VShowOutOfControlWndProc(HWND hDlg, UINT message, WPARAM wParam
 		SetDlgItemText(hDlg, IDC_EDIT_OP_PATH, currOpCfPath);
 		SetDlgItemText(hDlg, IDC_EDIT_OP_PARARM, currOpCfPararm);
 
-		SetWindowLong(GetDlgItem(hDlg, IDC_RESTART), GWL_USERDATA, (LPARAM)7);
+		SetWindowLong(GetDlgItem(hDlg, IDC_RESTART), JT_GWL_USERDATA, (LPARAM)7);
 		SetTimer(hDlg, TIMER_COUNTDOWN_TICK, 1000, NULL);
 
 		lResult = TRUE;
@@ -1133,10 +1140,10 @@ INT_PTR CALLBACK VShowOutOfControlWndProc(HWND hDlg, UINT message, WPARAM wParam
 	}
 	case WM_TIMER: {
 		if (wParam == TIMER_COUNTDOWN_TICK) {
-			int w = GetWindowLong(GetDlgItem(hDlg, IDC_RESTART), GWL_USERDATA);
+			int w = GetWindowLong(GetDlgItem(hDlg, IDC_RESTART), JT_GWL_USERDATA);
 			if (w > 0) {
 				WCHAR str[18]; swprintf_s(str, L"重启主程序 (%d)", w);
-				SetWindowLong(GetDlgItem(hDlg, IDC_RESTART), GWL_USERDATA, (LPARAM)(w - 1));
+				SetWindowLong(GetDlgItem(hDlg, IDC_RESTART), JT_GWL_USERDATA, (LPARAM)(w - 1));
 				SetDlgItemText(hDlg, IDC_RESTART, str);
 			}
 			else SendMessage(hDlg, WM_COMMAND, IDC_RESTART, NULL);

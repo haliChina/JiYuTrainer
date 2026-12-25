@@ -42,6 +42,14 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Create placeholder driver resource (WDK not available in CI)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path Release/JiYuTrainerDriver.sys)) {
+            New-Item -ItemType File -Force Release/JiYuTrainerDriver.sys | Out-Null
+            Write-Host "created empty placeholder: Release/JiYuTrainerDriver.sys"
+          }
+
       - name: "Build all x86 projects (Driver excluded: needs WDK)"
         shell: cmd
         run: msbuild JiYuTrainer.sln "/t:JiYuTrainerUI;JiYuTrainerHooks;JiYuTrainerUpdater;JiYuTrainer" /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143 /m /v:m /nologo

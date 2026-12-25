@@ -91,7 +91,7 @@ msbuild JiYuTrainer.sln "/t:JiYuTrainerUI;JiYuTrainerHooks;JiYuTrainerUpdater;Ji
 
 ## 已知限制
 
-- **驱动未签名**：`JiYuTrainerDriver.sys` 需要测试签名或关闭驱动签名强制才能加载；本分支不提供签名，也不承诺可复现构建。
+- **驱动未签名且不入库**：`JiYuTrainerDriver.sys` 需要用 WDK 自行构建，并需要测试签名或关闭驱动签名强制才能加载；本分支不提供签名，也不承诺可复现构建。CI 构建时会在 `Release/` 生成一个**空占位** `.sys` 仅为通过资源编译，产物中的驱动资源不可用。
 - **更新检查已禁用**：原实现的明文 HTTP 更新通道与内置 HTTP 库已移除；请从源码或 CI 产物获取新版本，并核对 SHA256。
 - **教师端模拟未合并**：Dzjs 的教师端依赖仓库外的 `JiYuTeacherGui.exe` 二进制，未纳入本分支。
 
