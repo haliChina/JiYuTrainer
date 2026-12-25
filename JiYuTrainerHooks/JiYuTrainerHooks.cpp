@@ -25,8 +25,10 @@
 // x64 下 GWL_USERDATA 未定义，改用 GWLP_USERDATA；这里存的是小整数，不需要指针宽度。
 #ifdef _WIN64
 #define JT_GWL_USERDATA GWLP_USERDATA
+#define JT_GWL_WNDPROC GWLP_WNDPROC
 #else
 #define JT_GWL_USERDATA GWL_USERDATA
+#define JT_GWL_WNDPROC GWL_WNDPROC
 #endif
 
 #define TIMER_WATCH_DOG_SRV 10011
@@ -800,10 +802,10 @@ void VFixGuangBoWindow(HWND hWnd)
 		VOutPutStatus(L"[H] Guang Bo Window : %d", hWnd);
 	}
 	//WNDPROC 接管
-	WNDPROC oldWndProc = (WNDPROC)GetWindowLong(hWnd, GWL_WNDPROC);
+	WNDPROC oldWndProc = (WNDPROC)GetWindowLongPtr(hWnd, JT_GWL_WNDPROC);
 	if (oldWndProc != (WNDPROC)JiYuWndProc) {
 		jiYuWndProc = (WNDPROC)oldWndProc;
-		SetWindowLong(hWnd, GWL_WNDPROC, (LONG)JiYuWndProc);
+		SetWindowLongPtr(hWnd, JT_GWL_WNDPROC, (LONG_PTR)JiYuWndProc);
 		VOutPutStatus(L"[J] Hooked hWnd %d (0x%08x) WNDPROC", hWnd, hWnd);
 		SendMessage(hWnd, WM_SHOWWINDOW, TRUE, FALSE);
 	}
@@ -2717,10 +2719,10 @@ INT_PTR CALLBACK JiYuWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPar
 			}
 
 			//HOOK TDDesk Render Window for WM_SIZE
-			WNDPROC oldWndProc = (WNDPROC)GetWindowLong(jiYuGBDeskRdWnd, GWL_WNDPROC);
+			WNDPROC oldWndProc = (WNDPROC)GetWindowLongPtr(jiYuGBDeskRdWnd, JT_GWL_WNDPROC);
 			if (oldWndProc != (WNDPROC)JiYuTDDeskWndProc) {
 				jiYuTDDeskWndProc = (WNDPROC)oldWndProc;
-				SetWindowLong(jiYuGBDeskRdWnd, GWL_WNDPROC, (LONG)JiYuTDDeskWndProc);
+				SetWindowLongPtr(jiYuGBDeskRdWnd, JT_GWL_WNDPROC, (LONG_PTR)JiYuTDDeskWndProc);
 				VOutPutStatus(L"[J] Hooked jiYuGBDeskRdWnd %d (0x%08x) WNDPROC", jiYuGBDeskRdWnd, jiYuGBDeskRdWnd);
 			}
 		}
