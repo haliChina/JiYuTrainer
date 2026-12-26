@@ -1434,6 +1434,30 @@
             targetTab.attributes.addClass("active");
         }
 
+        // CI 截图用：直接展开面板并切到指定页（page_setting/page_debug/page_about/page_guard）
+        function previewOpenPage(pid) {
+            var ext = $(#extend_area);
+            if (ext) {
+                ext.attributes.addClass("shown");
+                ext.attributes.removeClass("hidden");
+            }
+            var ids = ["page_setting", "page_debug", "page_about", "page_guard"];
+            for (var i = 0; i < ids.length; i++) {
+                var e = $("#" + ids[i]);
+                if (e) e.attributes.removeClass("active");
+            }
+            var t = $(#btn_tab_setting); if (t) t.attributes.removeClass("active");
+            t = $(#btn_tab_debug); if (t) t.attributes.removeClass("active");
+            t = $(#btn_tab_about); if (t) t.attributes.removeClass("active");
+            t = $(#btn_tab_guard); if (t) t.attributes.removeClass("active");
+            var target = $("#" + pid);
+            if (target) target.attributes.addClass("active");
+            if (pid == "page_setting") { t = $(#btn_tab_setting); if (t) t.attributes.addClass("active"); }
+            else if (pid == "page_debug") { t = $(#btn_tab_debug); if (t) t.attributes.addClass("active"); }
+            else if (pid == "page_about") { t = $(#btn_tab_about); if (t) t.attributes.addClass("active"); }
+            else if (pid == "page_guard") { t = $(#btn_tab_guard); if (t) t.attributes.addClass("active"); }
+        }
+
         function runInspector()
         {
             if(!view.inspectorIsPresent()) // native function, defined in sciter.cpp

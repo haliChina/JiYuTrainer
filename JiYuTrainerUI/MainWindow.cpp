@@ -22,6 +22,7 @@ using namespace std;
 #define TIMER_RB_DELAY 3
 #define TIMER_HIDE_DELAY 4
 #define TIMER_AUTO_SHUT 5
+#define TIMER_UI_PREVIEW 6
 
 extern JTApp* currentApp;
 Logger * currentLogger;
@@ -55,6 +56,10 @@ MainWindow::MainWindow()
 		ShowWindow(_hWnd, currentApp->GetAppShowCmd());
 
 	UpdateWindow(_hWnd);
+
+	// CI 截图：按 ui-preview-guard 参数打开指定页面
+	if (currentApp->appIsUiPreview && !currentApp->appUiPreviewPage.empty())
+		SetTimer(_hWnd, TIMER_UI_PREVIEW, 800, NULL);
 }
 MainWindow::~MainWindow()
 {
@@ -317,6 +322,11 @@ void MainWindow::OnWmHotKey(WPARAM wParam)
 }
 void MainWindow::OnWmTimer(WPARAM wParam)
 {
+	if (wParam == TIMER_UI_PREVIEW) {
+		KillTimer(_hWnd, TIMER_UI_PREVIEW);
+		sciter::dom::element(get_root()).call_function("previewOpenPage",
+			sciter::value(currentApp->appUiPreviewPage.c_str()));
+	}
 	if (wParam == TIMER_AOP) {
 		SetWindowPos(_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
 	}

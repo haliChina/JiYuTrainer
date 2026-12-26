@@ -440,6 +440,7 @@ int JTAppInternal::RunInternal()
 	InitCommandLine();
 	InitArgs();
 	InitSettings();
+	if (appIsUiPreview) appArgeementArgeed = true;  // 跳过首次使用协议
 
 	EnableVisualStyles();
 	if (!CheckAppCorrectness())
@@ -468,7 +469,7 @@ int JTAppInternal::RunInternal()
 		else printf_s("无法结束极域电子教室，详情请查看日志\n");
 		return 0;
 	}
-	if (!appArgInstallMode) {
+	if (!appArgInstallMode && !appIsUiPreview) {
 		appForceNoDriver = CheckAntiVirusSoftware(appShowAvTest);
 		if (appFirstUse) appSetting->SetSettingBool(L"FirstUse", false, L"JTArgeement");
 	}
@@ -507,7 +508,9 @@ int JTAppInternal::RunInternal()
 	}
 
 	//Install modules
-	if (CheckAndInstall()) return APP_FAIL_INSTALL;
+	if (!appIsUiPreview) {
+		if (CheckAndInstall()) return APP_FAIL_INSTALL;
+	}
 	if (appIsInstaller) return 0;
 	//Close old dir
 	CloseSourceDir();
@@ -683,6 +686,11 @@ void JTAppInternal::InitArgs()
 	if (FindArgInCommandLine(appArgList, appArgCount, L"h") != -1) appIsHiddenMode = true;
 	if (FindArgInCommandLine(appArgList, appArgCount, L"hidden") != -1) appIsHiddenMode = true;
 	if (FindArgInCommandLine(appArgList, appArgCount, L"config") != -1) appIsConfigMode = true;
+	if (FindArgInCommandLine(appArgList, appArgCount, L"ui-preview") != -1) appIsUiPreview = true;
+	if (FindArgInCommandLine(appArgList, appArgCount, L"ui-preview-guard") != -1) {
+		appIsUiPreview = true;
+		appUiPreviewPage = L"page_guard";
+	}
 	if (FindArgInCommandLine(appArgList, appArgCount, L"bugreport") != -1) appIsBugReportMode = true;
 	if (FindArgInCommandLine(appArgList, appArgCount, L"crash-test") != -1) appCrashTestMode = true;
 	if (FindArgInCommandLine(appArgList, appArgCount, L"killst") != -1) appKillStMode = true;

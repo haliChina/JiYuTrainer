@@ -95,3 +95,74 @@ jobs:
           path: JiYuTrainerHooks/x64/Release/JiYuTrainerHooks.dll
           if-no-files-found: error
           retention-days: 7
+
+  screenshot:
+    name: UI screenshots (Windows runner)
+    needs: build-x86
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: build-release-x86
+          path: app
+
+      - name: Launch app and capture screenshots
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $code = 'using System;using System.Runtime.InteropServices;public struct RECT{public int Left;public int Top;public int Right;public int Bottom;}public class Win32{[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr hWnd,out RECT rect);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr hWnd);}'
+          Add-Type -TypeDefinition $code
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $appDir = Join-Path $PWD "app"
+
+          function Capture([string]$name) {
+            $proc = Get-Process JiYuTrainer -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+            if ($proc) {
+              [Win32]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+              Start-Sleep -Milliseconds 800
+              $rect = New-Object RECT
+              if ([Win32]::GetWindowRect($proc.MainWindowHandle, [ref]$rect)) {
+                $w = $rect.Right - $rect.Left
+                $h = $rect.Bottom - $rect.Top
+                if ($w -gt 0 -and $h -gt 0) {
+                  $bmp = New-Object System.Drawing.Bitmap $w, $h
+                  $g = [System.Drawing.Graphics]::FromImage($bmp)
+                  $g.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bmp.Size)
+                  $bmp.Save((Join-Path $PWD "shots\$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+                  $g.Dispose(); $bmp.Dispose()
+                  Write-Host "captured $name ($w x $h)"
+                  return
+                }
+              }
+            }
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save((Join-Path $PWD "shots\$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            Write-Host "captured $name (fullscreen fallback)"
+          }
+
+          Start-Process -FilePath (Join-Path $appDir "JiYuTrainer.exe") -ArgumentList "ui-preview" -WorkingDirectory $appDir
+          Start-Sleep -Seconds 10
+          Capture "mainwindow"
+          Get-Process JiYuTrainer -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 2
+
+          Start-Process -FilePath (Join-Path $appDir "JiYuTrainer.exe") -ArgumentList "ui-preview-guard" -WorkingDirectory $appDir
+          Start-Sleep -Seconds 10
+          Capture "guard-page"
+          Get-Process JiYuTrainer -ErrorAction SilentlyContinue | Stop-Process -Force
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshot
+          path: shots/
+          if-no-files-found: warn
+          retention-days: 7

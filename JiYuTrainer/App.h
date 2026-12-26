@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "stdafx.h"
 #ifdef JTEXPORT
 #include "resource.h"
@@ -122,6 +122,8 @@ private:
 	bool appIsInstaller = false;
 	bool appIsRecover = false;
 	bool appIsConfigMode = false;
+	bool appIsUiPreview = false;   // CI 截图用：跳过协议/安装流程，直接显示主界面
+	std::wstring appUiPreviewPage; // ui-preview-guard 时为 page_guard
 	bool appIsHiddenMode = false;
 	bool appIsBugReportMode = false;
 	bool appCrashTestMode = false;
