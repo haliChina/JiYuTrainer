@@ -632,6 +632,17 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 			sciter::value cmdsx(input_cmd.get_value());
 			OnRunCmd(cmdsx.to_string().c_str());
 		}
+		else if (ele.get_attribute("id") == L"link_open_attack") {
+			// 局域网指令测试（UDP）：发送的是真实数据包，先弹一次风险确认。
+			if (MessageBox(_hWnd, L"该工具会向局域网内目标主机发送真实 UDP 数据包（发送消息 / 执行命令 / 关机 / 重启）。\n"
+				L"仅在你拥有、管理或已获得明确授权的实验设备与网络上使用；不要用于影响他人设备或扰乱教学秩序，后果由使用者自行承担。\n\n是否继续打开？",
+				L"JiYuTrainer - 风险提示", MB_ICONWARNING | MB_YESNO) == IDYES) {
+				if (currentAttackWindow == nullptr)
+					currentAttackWindow = new AttackWindow(_hWnd);
+				else
+					currentAttackWindow->Show();
+			}
+		}
 		else if (ele.get_attribute("id") == L"link_exit") SendMessage(_hWnd, WM_COMMAND, IDM_EXIT, NULL);
 		else if (ele.get_attribute("id") == L"update_message_update") {
 			UpdaterWindow updateWindow(_hWnd);
