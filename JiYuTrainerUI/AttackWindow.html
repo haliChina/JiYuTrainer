@@ -9,91 +9,134 @@
         }
         body {
             font-family: "Microsoft YaHei", Tahoma, sans-serif;
-            margin: 15px;
+            font-size: 13px;
+            color: #333;
+            margin: 12px;
             padding: 0;
         }
-
-
-        .alert {
-            display: block;
-            position: relative;
-            padding: 12px 20px;
-            margin-bottom: 1rem;
-            border: 1px solid transparent;
-            border-radius: 4px;
+        h2.page-title {
+            text-align: center;
+            font-size: 16px;
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            padding: 0 0 8px 0;
+            border-bottom: 1px solid #eef1f5;
         }
-        .alert-danger {
-            color: #721c24;
-            background-color: #f8d7da;
-            border-color: #f5c6cb;
+        .card {
+            background: #f7f9fb;
+            border: 1px solid #eef1f5;
+            border-radius: 8px;
+            padding: 8px 12px 6px 12px;
+            margin: 0 0 8px 0;
         }
-        .alert-warning {
-            color: #856404;
-            background-color: #fff3cd;
-            border-color: #ffeeba;
-        }
-        .alert-success {
-            color: #155724;
-            background-color: #d4edda;
-            border-color: #c3e6cb;
-        }
-        .alert-primary {
-            color: #004085;
-            background-color: #cce5ff;
-            border-color: #b8daff;
-        }
-        .alert-hollow {
-            background-color: #fff;
-        }
-        .alert-blcak {
-            background-color: #fff;
-            border-color: #999;
-            color: #000;
-        }
-
-        #result_list {
-            display: block;
-            height: 70px;
-            overflow: hidden;
-            overflow-y: scroll;
+        .card-title {
             font-size: 12px;
-            vertical-scrollbar: my-v-scrollbar;
+            font-weight: bold;
+            color: #5a6b7b;
+            margin: 0 0 4px 0;
+            letter-spacing: .5px;
+        }
+        .row {
+            position: relative;
+            line-height: 26px;
+            margin: 2px 0;
+            white-space: nowrap;
+        }
+        .row .label {
+            font-size: 12px;
+            color: #333;
+        }
+        .row .actions {
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        textarea,
+        input {
+            border: 1px solid #dfe4ea;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-family: inherit;
+            color: #333;
+            background: #fff;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 2px 0 4px 0;
         }
         textarea {
             vertical-scrollbar: my-v-scrollbar;
         }
-
-        .kbd {
-            display: inline-block;
+        input#input_target_port {
+            width: 110px;
+        }
+        button {
+            border: none;
+            border-radius: 12px;
+            padding: 3px 14px;
+            font-size: 12px;
+            font-family: inherit;
             color: #fff;
-            background-color: #282828;
+            background: #37b0ff;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+        button:hover {
+            background: #006bef;
+        }
+        button.danger {
+            background: #e05c5c;
+        }
+        button.danger:hover {
+            background: #c74444;
+        }
+        #result_list {
+            display: block;
+            height: 76px;
+            overflow: hidden;
+            overflow-y: scroll;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #4a5560;
+            background: #fff;
+            border: 1px solid #eef1f5;
             border-radius: 6px;
-            padding: 5px 10px;
-            margin: 0 8px;
+            padding: 4px 8px;
+            box-sizing: border-box;
+            vertical-scrollbar: my-v-scrollbar;
         }
-
-        .input-item {
+        .hint {
+            font-size: 11px;
+            color: #8a97a6;
+        }
+        a {
+            color: #17a2b8;
+        }
+        .alert {
+            display: block;
             position: relative;
+            padding: 7px 12px;
+            margin: 0 0 6px 0;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-size: 11px;
+            line-height: 1.6;
         }
-        .input-item span {
-            display: inline-block;
-            width: 130px;
+        .alert-danger {
+            color: #8a2a30;
+            background-color: #fdecee;
+            border-color: #f5c6cb;
         }
-
-        .mark {
-            background-color: #ffd04c;
+        .alert-warning {
+            color: #7a5a04;
+            background-color: #fff8e1;
+            border-color: #ffeeba;
         }
-        .btn{
-            display: inline-block;
-            text-decoration: none;
-            color: #fff;
-            background-color: #37b0ff;
-            border-radius: 14px;
-            padding: 5px 10px;
-        }
-        .btn:hover,.btn:active {
-            background-color: #006bef;
-            text-decoration: none;
+        .credit {
+            font-size: 11px;
+            color: #8a97a6;
+            margin: 6px 0 0 0;
+            line-height: 1.6;
         }
 
         /* style block defining vertical scrollbar */
@@ -138,53 +181,63 @@
 
 <body>
 
-    <h2 style="text-align: center; padding-top: 0;margin-top: 0;">极域电子教室数据包(udp)重放攻击</h2>
+    <h2 class="page-title">局域网指令测试（UDP 数据包重放）</h2>
 
-    <div class="input-item">
-        <span>目标主机IP，多个IP使用英文逗号（,）分隔</span>
-        <textarea id="input_target_ip" placeholder="输入目标主机IP，多个IP使用英文逗号（,）分隔" style="height: 40px;width:200px"></textarea>
-        <button id="btn_scan_ip" style="margin-left: 10px;">扫描局域网内在线主机IP</button>
-    </div>
-    <div class="input-item">
-        <span>极域监听端口</span>
-        <input id="input_target_port" type="number" placeholder="输入目标主机极域监听端口(1-65535)" value="4705" />
-    </div>
-    <div class="input-item">
-        <span>发送文字</span>
-        <textarea id="input_send_message" placeholder="发送文字，长度在100个字符以内" style="height: 30px;"></textarea>
-        <button id="btn_send_msg">发送</button>
-    </div>
-    <div class="input-item">
-        <span>执行CMD命令</span>
-        <textarea id="input_send_cmd" placeholder="CMD命令，例如C:\Windows\system32\NOTEPAD.EXE" style="height: 40px;"></textarea>
-        <button id="btn_send_cmd">执行</button>
-    </div>
-    <div class="input-item">
-        <span>对方电脑关机</span>
-        <button id="btn_send_shutdown">执行</button>
-    </div>
-    <div class="input-item">
-        <span>对方电脑重启</span>
-        <button id="btn_send_reboot">执行</button>
+    <div class="card">
+        <div class="card-title">目标</div>
+        <div class="row">
+            <span class="label">目标主机 IP（多个用英文逗号分隔）</span>
+            <span class="actions">
+                <button id="btn_scan_ip">扫描在线主机</button>
+            </span>
+        </div>
+        <textarea id="input_target_ip" placeholder="输入目标主机IP，多个IP使用英文逗号（,）分隔" style="height: 36px;"></textarea>
+        <div class="row">
+            <span class="label">极域监听端口</span>
+            <input id="input_target_port" type="number" placeholder="4705" value="4705" />
+            <span class="hint">极域默认 4705，范围 1-65535</span>
+        </div>
     </div>
 
-    <hr />
-
-    <div id="result_list">
-        <div>点击上方按钮发送指令</div>
+    <div class="card">
+        <div class="card-title">指令</div>
+        <div class="row">
+            <span class="label">发送文字（100 字符以内）</span>
+            <span class="actions">
+                <button id="btn_send_msg">发送</button>
+            </span>
+        </div>
+        <textarea id="input_send_message" placeholder="发送文字，长度在100个字符以内" style="height: 28px;"></textarea>
+        <div class="row">
+            <span class="label">执行 CMD 命令</span>
+            <span class="actions">
+                <button id="btn_send_cmd">执行</button>
+            </span>
+        </div>
+        <textarea id="input_send_cmd" placeholder="CMD命令，例如 C:\Windows\system32\NOTEPAD.EXE" style="height: 28px;"></textarea>
+        <div class="row">
+            <span class="label">电源操作</span>
+            <span class="actions">
+                <button id="btn_send_shutdown" class="danger">关机</button>
+                <button id="btn_send_reboot" class="danger">重启</button>
+            </span>
+        </div>
     </div>
 
-    <hr />
+    <div class="card">
+        <div class="card-title">结果</div>
+        <div id="result_list">
+            <div>点击上方按钮发送指令</div>
+        </div>
+    </div>
 
-    <p>
-        功能原理由 <a href="https://github.com/ht0Ruial" target="_blank">ht0Ruial</a> 大佬提供，
-        <br/>欢迎访问他的项目主页哦：<a href="https://github.com/ht0Ruial/Jiyu_udp_attack" target="_blank">https://github.com/ht0Ruial/Jiyu_udp_attack</a>。
+    <p class="credit">
+        功能原理由 <a href="https://github.com/ht0Ruial" target="_blank">ht0Ruial</a> 提供，
+        项目主页：<a href="https://github.com/ht0Ruial/Jiyu_udp_attack" target="_blank">https://github.com/ht0Ruial/Jiyu_udp_attack</a>
     </p>
 
-    <hr />
-
     <p class="alert alert-danger">
-        提示：本功能仅供测试使用。因为您使用本功能而 扰乱上课秩序、造成机房设备损坏、机房瘫痪 等等事故，责任由您自己承担。请慎重使用本功能。
+        提示：本功能仅供测试使用。因您使用本功能而 扰乱上课秩序、造成机房设备损坏、机房瘫痪 等事故，责任由您自己承担。请慎重使用本功能。
     </p>
     <p class="alert alert-warning">
         提示：如果对方主机上也运行了 JiYu Trainer，那么上面的功能不一定有用，因为 JiYu Trainer 会在底层拦截住 StudentMain 执行某些操作。
