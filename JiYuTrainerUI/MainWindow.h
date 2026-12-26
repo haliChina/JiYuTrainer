@@ -97,6 +97,9 @@ private:
 	bool setBlockKeyboardLock = true;
 	int setWindowedPercent = 70;
 	std::wstring setFakeScreenImage;
+	// 托盘伪装：TrayIcon 为 .ico 文件路径（空=用程序图标），TrayName 为悬停提示
+	std::wstring setTrayIcon;
+	std::wstring setTrayName;
 
 	int setCkInterval = 3100;
 

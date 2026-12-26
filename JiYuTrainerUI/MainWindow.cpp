@@ -905,6 +905,12 @@ void MainWindow::LoadSettings()
 	setWindowedPercent = settings->GetSettingInt(L"WindowedPercent", 70);
 	setDxgiRewrite = settings->GetSettingInt(L"DxgiRewrite", 0);
 	if (setWindowedPercent < 25 || setWindowedPercent > 95) setWindowedPercent = 70;
+
+	// 托盘伪装：默认保持原样；设置后托盘图标与悬停名称按配置显示
+	std::wstring trayIcon = settings->GetSettingStr(L"TrayIcon", L"", 512);
+	setTrayIcon = trayIcon.c_str();
+	std::wstring trayName = settings->GetSettingStr(L"TrayName", L"JiYuTrainer", 64);
+	setTrayName = trayName.c_str();
 }
 void MainWindow::LoadSettingsToUi()
 {
@@ -960,6 +966,8 @@ void MainWindow::SaveSettings()
 	settings->SetSettingStr(L"FakeScreenImage", setFakeScreenImage);
 	settings->SetSettingInt(L"WindowedPercent", setWindowedPercent);
 	settings->SetSettingInt(L"DxgiRewrite", setDxgiRewrite);
+	settings->SetSettingStr(L"TrayIcon", setTrayIcon);
+	settings->SetSettingStr(L"TrayName", setTrayName);
 	UpdateFakeScreenUi();
 	UpdateDxgiRewriteUi();
 
@@ -987,6 +995,8 @@ void MainWindow::ResetSettings()
 	setFakeScreenImage = L"";
 	setBlockKeyboardLock = true;
 	setWindowedPercent = 70;
+	setTrayIcon = L"";
+	setTrayName = L"JiYuTrainer";
 	setDxgiRewrite = 0;
 
 	LoadSettingsToUi();
@@ -1383,14 +1393,27 @@ void MainWindow::CreateTrayIcon(HWND hDlg) {
 	if (setDoNotShowTrayIcon)
 		return;
 
+	// 托盘图标：优先用 ini 指定的 .ico（伪装/品牌用），没有或加载失败时回退程序图标。
+	HICON hTrayIcon = NULL;
+	if (!setTrayIcon.empty())
+		hTrayIcon = (HICON)LoadImage(NULL, setTrayIcon.c_str(), IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
+	if (!hTrayIcon)
+		hTrayIcon = LoadIcon(currentApp->GetInstance(), MAKEINTRESOURCE(IDI_APP));
+
 	nid.cbSize = sizeof(nid);
 	nid.hWnd = hDlg;
 	nid.uID = 0;
 	nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_INFO | NIF_TIP;
 	nid.uCallbackMessage = WM_USER;
-	nid.hIcon = LoadIcon(currentApp->GetInstance(), MAKEINTRESOURCE(IDI_APP));
-	lstrcpy(nid.szTip, L"JiYuTrainer");
+	nid.hIcon = hTrayIcon;
+	lstrcpy(nid.szTip, setTrayName.empty() ? L"JiYuTrainer" : setTrayName.c_str());
 	Shell_NotifyIcon(NIM_ADD, &nid);
+
+	// 任务栏/窗口图标也跟随同一图标，避免悬停时露出原图标
+	if (hTrayIcon) {
+		SendMessage(hDlg, WM_SETICON, ICON_BIG, (LPARAM)hTrayIcon);
+		SendMessage(hDlg, WM_SETICON, ICON_SMALL, (LPARAM)hTrayIcon);
+	}
 }
 void MainWindow::ShowTrayBaloonTip(const wchar_t* title, const wchar_t* text) {
 	if (setDoNotShowTrayIcon)

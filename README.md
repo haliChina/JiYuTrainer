@@ -36,6 +36,8 @@
 | `BlockKeyboardLock` | TRUE | 拦截键盘锁定与输入封锁 |
 | `WindowedPercent` | 70 | 广播窗口化比例（25-95） |
 | `DxgiRewrite` | 0 | DXGI 抓屏接管：0 关闭 / 1 仅记录 / 2 改写（需重新注入生效） |
+| `TrayIcon` | 空 | 托盘图标 .ico 路径；为空时使用程序自带图标 |
+| `TrayName` | JiYuTrainer | 托盘悬停名称 |
 
 ## 协议研究工具（`tools/jy_policy_parser.py`）
 
@@ -88,6 +90,14 @@ msbuild JiYuTrainer.sln "/t:JiYuTrainerUI;JiYuTrainerHooks;JiYuTrainerUpdater;Ji
 - 覆盖：Python 协议工具自检、C++ 协议常量测试、x86 主程序 / Hooks / Updater / UI、Hooks x64
 - artifact 附 `SHA256SUMS.txt`；仓库不提交任何预编译 exe/sys
 - 驱动不在 CI 范围（需要 WDK，`windows-latest` 镜像不自带）
+
+## 托盘与进程名伪装（实验性）
+
+- **托盘图标/名称**：在 `JiYuTrainer.ini` 的 `[JTSettings]` 中设置 `TrayIcon=<图标路径>` 与 `TrayName=<显示名称>`；未设置或图标加载失败时回退程序默认图标与名称。
+- **进程名**：进程名跟随可执行文件名。把 `JiYuTrainer.exe` 复制为其它名字（例如 `notepad.exe`）后，任务管理器中显示的就是新文件名。
+- **独立分发包**：需要伪装分发时，单独打一个目录：改名后的 exe + 对应 `.ico` + 写好 `TrayIcon`/`TrayName` 的 ini，不要与主构建混在一起。主构建保持原名与原图标。
+
+> 风险与免责：进程名/图标伪装属于规避检测的手段，可能触发安全软件或被管理方认定为违规。仅在你拥有、管理或已获明确授权的实验设备上评估使用；不要用于规避组织的安全管理或伪装成系统程序误导他人。因使用伪装分发造成的后果由使用者自行承担。
 
 ## 已知限制
 
