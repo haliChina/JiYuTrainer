@@ -60,6 +60,8 @@ public:
 
 	int GetAppShowCmd() { return appShowCmd; };
 	bool GetAppIsHiddenMode() { return appIsHiddenMode; };
+	bool GetAppIsUiPreview() { return appIsUiPreview; }
+	LPCWSTR GetAppUiPreviewPage() { return appUiPreviewPage.c_str(); }
 
 	LPCWSTR GetPartFullPath(int partId);
 	LPCWSTR GetFullPath() { return fullPath.c_str(); }

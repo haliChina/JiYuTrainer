@@ -43,6 +43,11 @@ public:
 	*/
 	virtual void UnInstall() {}
 
+	// CI 截图模式：跳过协议/安装流程，直接显示主界面
+	virtual bool GetAppIsUiPreview() { return false; }
+	// CI 截图要自动展开的页面 id（如 page_guard），空表示不展开
+	virtual LPCWSTR GetAppUiPreviewPage() { return L""; }
+
 	/*
 		释放模块资源到文件
 		[resModule] 资源所在模块
