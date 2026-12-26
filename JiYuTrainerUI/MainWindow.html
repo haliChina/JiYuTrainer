@@ -837,83 +837,81 @@
             }
         }
 
-        /* 防护页与系统修复面板：排版参数与「程序配置」页保持一致 */
+        /* 防护页：卡片式分组，操作右对齐 */
         #page_guard {
-            padding: 0 10px 30px 10px;
+            padding: 0 10px 26px 10px;
         }
         #page_guard h4 {
-            margin: 0 0 8px 0;
-            padding: 0;
-            border-bottom: none;
-            font-size: 16px;
+            margin: 0 0 10px 0;
+            padding: 0 0 8px 0;
+            border-bottom: 1px solid #eef1f5;
+            font-size: 15px;
+            color: #2c3e50;
         }
         #page_guard .guard-body {
-            max-height: 228px;
+            max-height: 206px;
             overflow-y: auto;
             padding: 0;
         }
-        #page_guard .guard-footer {
-            margin-top: 4px;
-            padding-bottom: 2px;
-            text-align: center;
+        #page_guard .guard-card {
+            background: #f7f9fb;
+            border: 1px solid #eef1f5;
+            border-radius: 8px;
+            padding: 6px 12px 4px 12px;
+            margin-bottom: 8px;
         }
         #page_guard .guard-group {
-            margin: 10px 0 2px 0;
-            font-size: 13px;
+            margin: 0 0 2px 0;
+            font-size: 12px;
             font-weight: bold;
-            color: #333;
-            letter-spacing: 0;
-        }
-        #page_guard .guard-body > .guard-group:first-child {
-            margin-top: 0;
+            color: #5a6b7b;
+            letter-spacing: .5px;
         }
         #page_guard .guard-row {
             margin: 0;
-            font-size: 14px;
+            font-size: 13px;
             color: #333;
             line-height: 28px;
             white-space: nowrap;
         }
+        #page_guard .guard-actions {
+            float: right;
+        }
         #page_guard .guard-link {
             font-size: 13px;
-            margin-left: 8px;
+            margin-left: 10px;
         }
         #page_guard .guard-label {
             color: #333;
         }
         #page_guard .fs-line {
-            margin: 0 0 0 34px;
+            margin: 0;
             font-size: 12px;
-            color: #999;
+            color: #8a97a6;
             height: 20px;
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
         }
+        #page_guard .fs-line:empty {
+            display: none;
+        }
         #page_guard .edu-product-list {
-            margin: 2px 0 0 34px;
-            font-size: 13px;
+            margin: 2px 0 0 0;
+            font-size: 12px;
             line-height: 1.6;
-            max-height: 58px;
+            max-height: 40px;
             overflow: hidden;
         }
-        #page_guard .edu-product-list .edu-item {
-            color: #666;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        #page_guard .guard-footer {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #eef1f5;
+            text-align: center;
         }
-        #page_guard .edu-product-list .edu-dot {
-            display: inline-block;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #006bef;
-            margin-right: 6px;
-            vertical-align: middle;
-        }
-        #page_guard .edu-product-list .edu-dot.muted {
-            background: #ccc;
+        #page_guard .guard-footer .btn-common {
+            padding: 4px 16px;
+            font-size: 12px;
         }
         #repair_message {
             top: 60px;
@@ -1139,44 +1137,61 @@
             <div class="window-page" id="page_guard">
                 <h4 class="mb-0">画面与防护</h4>
                 <div class="guard-body">
-                    <div class="guard-group">画面与广播</div>
-                    <div class="guard-row">
-                        <span class="form-check" style="width: 150px;" title="开启后教师端监视/截屏时看到的是你选择的图片；未选择图片时显示黑屏。需要允许教师监视才会走抓屏路径。">
-                            <input type="checkbox" id="check_fake_screen" />
-                            <label for="check_fake_screen">替换屏幕画面</label>
-                        </span>
-                        <a href="#" id="link_choose_fake_screen" class="text-info guard-link" title="选择一张图片（png/jpg/bmp），教师端抓屏时显示这张图片">选择图片</a>
-                        <a href="#" id="link_clear_fake_screen" class="text-info guard-link" style="display: none;">清除</a>
-                    </div>
-                    <div class="fs-line"><span id="text_fakescreen_path"></span></div>
-                    <div class="fs-line" id="text_fakescreen_status"></div>
-                    <div class="guard-row">
-                        <span class="guard-label">广播窗口比例</span>
-                        <a href="#" id="link_windowed_size" class="text-info guard-link" title="点击切换屏幕广播窗口化后的显示比例（50% - 90%）">70%</a>
-                    </div>
-                    <div class="guard-row">
-                        <span class="guard-label">DXGI 抓屏接管</span>
-                        <a href="#" id="link_dxgi_rewrite" class="text-info guard-link" title="0=关闭；1=只记录日志、不改像素；2=把 DXGI 抓到的画面替换为当前替换画面（黑屏/图片）。保存后需重新注入极域进程才生效。">关</a>
+                    <div class="guard-card">
+                        <div class="guard-group">画面与广播</div>
+                        <div class="guard-row">
+                            <span class="form-check" style="width: 150px;" title="开启后教师端监视/截屏时看到的是你选择的图片；未选择图片时显示黑屏。需要允许教师监视才会走抓屏路径。">
+                                <input type="checkbox" id="check_fake_screen" />
+                                <label for="check_fake_screen">替换屏幕画面</label>
+                            </span>
+                            <span class="guard-actions">
+                                <a href="#" id="link_choose_fake_screen" class="text-info guard-link" title="选择一张图片（png/jpg/bmp），教师端抓屏时显示这张图片">选择图片</a>
+                                <a href="#" id="link_clear_fake_screen" class="text-info guard-link" style="display: none;">清除</a>
+                            </span>
+                        </div>
+                        <div class="fs-line"><span id="text_fakescreen_path"></span></div>
+                        <div class="fs-line" id="text_fakescreen_status"></div>
+                        <div class="guard-row">
+                            <span class="guard-label">广播窗口比例</span>
+                            <span class="guard-actions">
+                                <a href="#" id="link_windowed_size" class="text-info guard-link" title="点击切换屏幕广播窗口化后的显示比例（50% - 90%）">70%</a>
+                            </span>
+                        </div>
+                        <div class="guard-row">
+                            <span class="guard-label">DXGI 抓屏接管</span>
+                            <span class="guard-actions">
+                                <a href="#" id="link_dxgi_rewrite" class="text-info guard-link" title="0=关闭；1=只记录日志、不改像素；2=把 DXGI 抓到的画面替换为当前替换画面（黑屏/图片）。保存后需重新注入极域进程才生效。">关</a>
+                            </span>
+                        </div>
                     </div>
 
-                    <div class="guard-group">输入与电源</div>
-                    <div class="guard-row">
-                        <span class="form-check" style="width: 180px;" title="拦截教师端下发的键盘锁定命令（包括低级键盘钩子、BlockInput、隐藏或清空光标等）。默认开启，与是否允许教师控制无关。">
-                            <input type="checkbox" id="check_block_keyboard_lock" checked="checked" />
-                            <label for="check_block_keyboard_lock">拦截键盘锁定</label>
-                        </span>
+                    <div class="guard-card">
+                        <div class="guard-group">输入与电源</div>
+                        <div class="guard-row">
+                            <span class="form-check" style="width: 180px;" title="拦截教师端下发的键盘锁定命令（包括低级键盘钩子、BlockInput、隐藏或清空光标等）。默认开启，与是否允许教师控制无关。">
+                                <input type="checkbox" id="check_block_keyboard_lock" checked="checked" />
+                                <label for="check_block_keyboard_lock">拦截键盘锁定</label>
+                            </span>
+                        </div>
                     </div>
 
-                    <div class="guard-group">系统与检测</div>
-                    <div class="guard-row">
-                        <a href="#" id="link_system_repair" class="text-info guard-link" title="检查并放开被机房策略锁住的任务管理器、注册表编辑器、命令提示符等系统入口">系统修复</a>
-                        <a href="#" id="link_repair_all" class="text-info guard-link" title="一键放开所有被锁住的系统入口">一键修复</a>
+                    <div class="guard-card">
+                        <div class="guard-group">系统与检测</div>
+                        <div class="guard-row">
+                            <span class="guard-label">系统入口修复</span>
+                            <span class="guard-actions">
+                                <a href="#" id="link_system_repair" class="text-info guard-link" title="检查并放开被机房策略锁住的任务管理器、注册表编辑器、命令提示符等系统入口">系统修复</a>
+                                <a href="#" id="link_repair_all" class="text-info guard-link" title="一键放开所有被锁住的系统入口">一键修复</a>
+                            </span>
+                        </div>
+                        <div class="guard-row">
+                            <span class="guard-label">检测到的教室软件（仅检测）</span>
+                            <span class="guard-actions">
+                                <a href="#" id="link_refresh_edu_products" class="text-info guard-link">刷新</a>
+                            </span>
+                        </div>
+                        <div id="edu_product_list" class="edu-product-list"></div>
                     </div>
-                    <div class="guard-row">
-                        <span class="guard-label">检测到的教室软件（仅检测）</span>
-                        <a href="#" id="link_refresh_edu_products" class="text-info guard-link">刷新</a>
-                    </div>
-                    <div id="edu_product_list" class="edu-product-list"></div>
                 </div>
                 <div class="guard-footer">
                     <a href="#" id="link_save_guard_setting" class="btn-common btn-primary">保存设置</a>
