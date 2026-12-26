@@ -508,9 +508,7 @@ int JTAppInternal::RunInternal()
 	}
 
 	//Install modules
-	if (!appIsUiPreview) {
-		if (CheckAndInstall()) return APP_FAIL_INSTALL;
-	}
+	if (CheckAndInstall()) return APP_FAIL_INSTALL;
 	if (appIsInstaller) return 0;
 	//Close old dir
 	CloseSourceDir();
