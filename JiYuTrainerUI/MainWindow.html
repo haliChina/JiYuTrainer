@@ -1435,27 +1435,34 @@
         }
 
         // CI 截图用：直接展开面板并切到指定页（page_setting/page_debug/page_about/page_guard）
+        // 注意：Sciter 的 $() 不支持字符串拼接选择器，这里全部用字面量
         function previewOpenPage(pid) {
             var ext = $(#extend_area);
             if (ext) {
                 ext.attributes.addClass("shown");
                 ext.attributes.removeClass("hidden");
             }
-            var ids = ["page_setting", "page_debug", "page_about", "page_guard"];
-            for (var i = 0; i < ids.length; i++) {
-                var e = $("#" + ids[i]);
-                if (e) e.attributes.removeClass("active");
-            }
+            var e = $(#page_setting); if (e) e.attributes.removeClass("active");
+            e = $(#page_debug); if (e) e.attributes.removeClass("active");
+            e = $(#page_about); if (e) e.attributes.removeClass("active");
+            e = $(#page_guard); if (e) e.attributes.removeClass("active");
             var t = $(#btn_tab_setting); if (t) t.attributes.removeClass("active");
             t = $(#btn_tab_debug); if (t) t.attributes.removeClass("active");
             t = $(#btn_tab_about); if (t) t.attributes.removeClass("active");
             t = $(#btn_tab_guard); if (t) t.attributes.removeClass("active");
-            var target = $("#" + pid);
-            if (target) target.attributes.addClass("active");
-            if (pid == "page_setting") { t = $(#btn_tab_setting); if (t) t.attributes.addClass("active"); }
-            else if (pid == "page_debug") { t = $(#btn_tab_debug); if (t) t.attributes.addClass("active"); }
-            else if (pid == "page_about") { t = $(#btn_tab_about); if (t) t.attributes.addClass("active"); }
-            else if (pid == "page_guard") { t = $(#btn_tab_guard); if (t) t.attributes.addClass("active"); }
+            if (pid == "page_guard") {
+                e = $(#page_guard); if (e) e.attributes.addClass("active");
+                t = $(#btn_tab_guard); if (t) t.attributes.addClass("active");
+            } else if (pid == "page_debug") {
+                e = $(#page_debug); if (e) e.attributes.addClass("active");
+                t = $(#btn_tab_debug); if (t) t.attributes.addClass("active");
+            } else if (pid == "page_about") {
+                e = $(#page_about); if (e) e.attributes.addClass("active");
+                t = $(#btn_tab_about); if (t) t.attributes.addClass("active");
+            } else {
+                e = $(#page_setting); if (e) e.attributes.addClass("active");
+                t = $(#btn_tab_setting); if (t) t.attributes.addClass("active");
+            }
         }
 
         function runInspector()
