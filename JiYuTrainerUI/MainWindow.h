@@ -61,6 +61,8 @@ public:
 	//Tray
 
 	void CreateTrayIcon(HWND hDlg);
+	// 按 TrayIcon 设置加载图标：支持 .ico 文件与 system:<模块>,<资源ID>
+	HICON LoadTrayIconFromSetting();
 	void ShowTrayBaloonTip(const wchar_t* title, const wchar_t* text);
 
 	bool on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UINT_PTR reason)  override;

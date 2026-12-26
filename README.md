@@ -96,6 +96,9 @@ msbuild JiYuTrainer.sln "/t:JiYuTrainerUI;JiYuTrainerHooks;JiYuTrainerUpdater;Ji
 - **托盘图标/名称**：在 `JiYuTrainer.ini` 的 `[JTSettings]` 中设置 `TrayIcon=<图标路径>` 与 `TrayName=<显示名称>`；未设置或图标加载失败时回退程序默认图标与名称。
 - **进程名**：进程名跟随可执行文件名。把 `JiYuTrainer.exe` 复制为其它名字（例如 `notepad.exe`）后，任务管理器中显示的就是新文件名。
 - **独立分发包**：需要伪装分发时，单独打一个目录：改名后的 exe + 对应 `.ico` + 写好 `TrayIcon`/`TrayName` 的 ini，不要与主构建混在一起。主构建保持原名与原图标。
+- **系统图标（不占额外内存）**：`TrayIcon` 支持 `system:<模块>,<资源ID>`，直接用 `LoadLibraryEx` + `LoadImage` 复用系统图标资源，例如：
+  `TrayIcon=system:imageres.dll,2`、`TrayIcon=system:shell32.dll,1`。模块只从系统目录加载，避免同目录 DLL 劫持。
+  注意：资源 ID 随 Windows 版本变化，使用前请在目标系统上确认；加载失败会自动回退程序图标。
 - **内置图标**：`assets/icons/` 提供 6 个原创几何图标，可直接配合 `TrayIcon` 使用：
   `document.ico`（文档）、`terminal.ico`（终端）、`settings.ico`（设置）、`shield.ico`（盾牌）、`info.ico`（信息）、`folder.ico`（文件夹）。
   示例：`TrayIcon=assets\icons\document.ico`（相对 exe 所在目录）。图标由 `tools/make_icons.py` 生成，可自行调整配色后重新生成。

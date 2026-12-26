@@ -1389,14 +1389,50 @@ void MainWindow::Close()
 
 //Tray
 
+// 按 TrayIcon 设置加载托盘图标：
+//   文件路径：LoadImage(LR_LOADFROMFILE)
+//   system:<模块>,<资源ID>：LoadLibraryEx + LoadImage，直接复用系统图标资源
+HICON MainWindow::LoadTrayIconFromSetting() {
+	if (setTrayIcon.empty())
+		return NULL;
+
+	if (setTrayIcon.rfind(L"system:", 0) != 0)
+		return (HICON)LoadImage(NULL, setTrayIcon.c_str(), IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
+
+	std::wstring spec = setTrayIcon.substr(7);
+	size_t comma = spec.find(L',');
+	if (comma == std::wstring::npos)
+		return NULL;
+
+	std::wstring module = spec.substr(0, comma);
+	int resId = _wtoi(spec.c_str() + comma + 1);
+	if (module.empty() || resId <= 0)
+		return NULL;
+
+	// 只从系统目录加载，避免当前目录同名 DLL 被劫持
+	WCHAR sysDir[MAX_PATH] = { 0 };
+	GetSystemDirectoryW(sysDir, MAX_PATH);
+	std::wstring fullPath = std::wstring(sysDir) + L"\\" + module;
+
+	HMODULE hMod = LoadLibraryExW(fullPath.c_str(), NULL,
+		LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE);
+	if (!hMod)
+		return NULL;
+
+	return (HICON)LoadImage(hMod, MAKEINTRESOURCE(resId), IMAGE_ICON, 32, 32, LR_SHARED);
+}
+
 void MainWindow::CreateTrayIcon(HWND hDlg) {
 	if (setDoNotShowTrayIcon)
 		return;
 
-	// 托盘图标：优先用 ini 指定的 .ico（伪装/品牌用），没有或加载失败时回退程序图标。
+	// 托盘图标：优先用 ini 指定的 .ico 或系统图标，没有或加载失败时回退程序图标。
+	// 支持两种写法：
+	//   TrayIcon=C:\path\app.ico            —— 从文件加载
+	//   TrayIcon=system:imageres.dll,2       —— 从系统模块加载（不额外占内存）
 	HICON hTrayIcon = NULL;
 	if (!setTrayIcon.empty())
-		hTrayIcon = (HICON)LoadImage(NULL, setTrayIcon.c_str(), IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
+		hTrayIcon = LoadTrayIconFromSetting();
 	if (!hTrayIcon)
 		hTrayIcon = LoadIcon(currentApp->GetInstance(), MAKEINTRESOURCE(IDI_APP));
 
