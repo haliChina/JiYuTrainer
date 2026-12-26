@@ -147,13 +147,13 @@ jobs:
             Write-Host "captured $name (fullscreen fallback)"
           }
 
-          Start-Process -FilePath (Join-Path $appDir "JiYuTrainer.exe") -ArgumentList "ui-preview" -WorkingDirectory $appDir
+          Start-Process -FilePath (Join-Path $appDir "JiYuTrainer.exe") -ArgumentList "-ui-preview" -WorkingDirectory $appDir
           Start-Sleep -Seconds 10
           Capture "mainwindow"
           Get-Process JiYuTrainer -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep -Seconds 2
 
-          Start-Process -FilePath (Join-Path $appDir "JiYuTrainer.exe") -ArgumentList "ui-preview-guard" -WorkingDirectory $appDir
+          Start-Process -FilePath (Join-Path $appDir "JiYuTrainer.exe") -ArgumentList "-ui-preview-guard" -WorkingDirectory $appDir
           Start-Sleep -Seconds 10
           Capture "guard-page"
           Get-Process JiYuTrainer -ErrorAction SilentlyContinue | Stop-Process -Force
